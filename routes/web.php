@@ -29,6 +29,14 @@ Route::post('/book', [BookingController::class, 'store'])
 // SEO
 Route::get('/sitemap.xml', [PublicController::class, 'sitemap'])->name('sitemap');
 
+// Design system reference. Local development only: checked on every request,
+// so it stays a 404 in production even when routes are cached at build time.
+Route::get('/styleguide', function () {
+    abort_unless(app()->environment('local'), 404);
+
+    return view('styleguide');
+})->name('styleguide');
+
 // Admin Auth Routes
 Route::prefix('admin')->name('admin.')->group(function () {
     Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
