@@ -7,7 +7,7 @@ Railway deploys the `main` branch automatically.
 ## Before the first redesign deploy
 
 Live code before the redesign: commit `2e276ee` on `main`
-(Railway deployment `f411edfe-f7e9-464b-9b37-85c0713f9fab`).
+(Railway deployment `fd066ea0-bb4b-44fd-983f-0868806903fc`, a redeploy of the same commit after variables changed; the earlier `f411edfe` is removed).
 
 ### 1. Back up the database
 
@@ -103,7 +103,7 @@ booking page and status change all worked; no booking was lost).
    email is sent. Do not use a larger `--step`.
 
 2. **Redeploy the old code:** Railway → OlamiChef → Deployments → the deployment
-   for commit `2e276ee` (`f411edfe-…`) → **Redeploy**. Or, keeping history and
+   for commit `2e276ee` (`fd066ea0-…`, or the newest successful one with that commit) → **Redeploy**. Or, keeping history and
    without force-pushing:
 
    ```
