@@ -16,6 +16,7 @@
     'placeholder' => null,
     'required' => false,
     'error' => null,
+    'optional' => true, // false: no "(optional)" marker, e.g. a field needed only after a "Yes"
 ])
 @php
     $id = $id ?? 'field-' . str_replace(['[', ']', '.'], '-', $name);
@@ -31,7 +32,7 @@
         {{ $label }}
         @if ($required)
             <span class="text-ember" aria-hidden="true">*</span>
-        @else
+        @elseif ($optional)
             <span class="font-normal text-muted">(optional)</span>
         @endif
     </label>

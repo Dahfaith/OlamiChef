@@ -3,7 +3,7 @@
     and the same links as the main navigation.
 --}}
 @php
-    $contact = \App\Models\SiteSetting::getValue('contact_info');
+    $contact = \App\Support\Content::contactInfo();
     $links = \App\Support\Content::nav();
     $name = $contact['business_name'] ?? 'Olami Chef Collective';
     $phone = trim((string) ($contact['concierge_phone'] ?? ''));

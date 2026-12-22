@@ -45,7 +45,7 @@
                     <article class="tone-aubergine p-6 sm:p-12" aria-labelledby="booking-result-title">
                         <p class="whitespace-nowrap font-sans text-sm font-semibold tracking-wide text-muted-on-dark">{{ $booking->reference_number }}</p>
                         <h3 id="booking-result-title" class="mt-2 text-display-sm">{{ $booking->service_name }}</h3>
-                        <p class="mt-6"><span class="inline-flex rounded-full bg-saffron px-4 py-1.5 text-sm font-semibold text-aubergine"><span class="sr-only">Status: </span>{{ \App\Models\Booking::STATUSES[$booking->status] ?? ucfirst(str_replace('_', ' ', $booking->status)) }}</span></p>
+                        <p class="mt-6"><span class="inline-flex rounded-full bg-saffron px-4 py-1.5 text-sm font-semibold text-aubergine"><span class="sr-only">Status: </span>{{ $booking->guestStatus() }}</span></p>
                         @php $rows = collect(BookingForm::bookingSummary($booking, contact: false))->except(1)->flatten(1); @endphp
                         @if ($rows->isNotEmpty())
                             <dl class="mt-8 grid gap-6 sm:grid-cols-3">

@@ -42,7 +42,17 @@ class BookingFlowTest extends TestCase
 
     private function step(int $step, array $answers, string $action = 'next', array $extra = [])
     {
+        // Step 3 always asks "Does anyone have an allergy?": answer it from the details given.
+        if ($step === 3 && $action === 'next' && ! array_key_exists('has_allergies', $answers)) {
+            $answers['has_allergies'] = filled($answers['allergies'] ?? null) ? 'yes' : 'no';
+        }
+
         return $this->post('/book/step', array_merge(['step' => $step, 'action' => $action], $answers, $extra));
+    }
+
+    private function asAdmin(): static
+    {
+        return $this->actingAs(\App\Models\User::firstOrFail());
     }
 
     private function details(): array
@@ -106,7 +116,7 @@ class BookingFlowTest extends TestCase
         $this->assertSame('19:30', $booking->preferred_time);
         $this->assertSame('Halal', $booking->dietary_requirements);
         $this->assertSame('Tree nuts (severe)', $booking->allergies);
-        $this->assertSame('pending', $booking->status);
+        $this->assertSame('new', $booking->status);
         $this->assertNotNull($booking->privacy_consented_at);
         $this->assertNull(session(BookingForm::SESSION), 'answers are cleared once sent');
 
@@ -391,7 +401,7 @@ class BookingFlowTest extends TestCase
             'dietary_requirements' => 'Vegetarian', 'allergies' => 'Sesame (anaphylaxis)', 'cuisine_preferences' => '',
             'special_requests' => '', 'additional_info' => '', 'status' => 'pending', 'privacy_consented_at' => now(),
         ]);
-        $this->withoutMiddleware(\App\Http\Middleware\EnsureActiveAdmin::class);
+        $this->asAdmin();
         $html = $this->get(route('admin.bookings.show', $booking))->assertOk()->getContent();
 
         $box = str($html)->after('id="allergy-title"')->before('</div>')->value();
@@ -433,7 +443,11 @@ class BookingFlowTest extends TestCase
         $this->asProduction();
         $this->get('/book?step=3')->assertDontSee('name="budget_band"', false)->assertDontSee('PLACEHOLDER');
 
+        // Saved but still a draft: guests don't see it.
         SiteSetting::create(['key' => 'booking_settings', 'is_public' => false, 'value' => ['budget_bands' => ['Band from the owner']]]);
+        $this->get('/book?step=3')->assertDontSee('name="budget_band"', false)->assertDontSee('Band from the owner');
+
+        SiteSetting::where('key', 'booking_settings')->firstOrFail()->update(['value' => ['budget_bands' => ['Band from the owner'], 'budget_bands_approved' => true]]);
         $this->get('/book?step=3')->assertSee('name="budget_band"', false)->assertSee('Band from the owner')->assertSee('Prefer not to say');
         // Simulated production checks CSRF tokens even in tests; this test is about the budget rules.
         $this->withoutMiddleware(\Illuminate\Foundation\Http\Middleware\ValidateCsrfToken::class);
@@ -444,7 +458,7 @@ class BookingFlowTest extends TestCase
 
     public function test_admin_can_set_budget_bands(): void
     {
-        $this->withoutMiddleware(\App\Http\Middleware\EnsureActiveAdmin::class);
+        $this->asAdmin();
         $this->post('/admin/settings/booking', ['budget_bands' => "Under band A\n\nBand B\nBand B"])->assertRedirect();
         $this->assertSame(['Under band A', 'Band B'], BookingForm::budgetBands());
     }
@@ -462,6 +476,7 @@ class BookingFlowTest extends TestCase
 
     public function test_no_personal_details_in_urls_or_logs(): void
     {
+        config(['mail.default' => 'smtp']); // a provider is connected, but delivery fails
         Mail::shouldReceive('to')->andThrow(new \RuntimeException('Could not deliver to ada@example.com'));
         Log::spy();
 
@@ -494,7 +509,7 @@ class BookingFlowTest extends TestCase
 
         $booking = Booking::sole();
         $this->actingAs(\App\Models\User::firstOrFail());
-        $this->patch(route('admin.bookings.update', $booking), ['status' => 'approved', 'note' => ''])->assertRedirect();
+        $this->patch(route('admin.bookings.update', $booking), ['status' => 'confirmed', 'note' => ''])->assertRedirect();
         Mail::shouldNotHaveReceived('to');
     }
 
@@ -534,7 +549,7 @@ class BookingFlowTest extends TestCase
         $this->get('/track?reference_number=OCC-2025-3333CC&email=old@example.com')
             ->assertOk()->assertSee('Private Dining')->assertSee('31/12/2026')->assertSee('Evening');
 
-        $this->withoutMiddleware(\App\Http\Middleware\EnsureActiveAdmin::class);
+        $this->asAdmin();
         $this->get(route('admin.bookings.show', $booking))->assertOk()->assertSee('Vegan')->assertSee('Evening');
     }
 

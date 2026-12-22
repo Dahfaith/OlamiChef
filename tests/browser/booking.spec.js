@@ -47,6 +47,7 @@ async function fillAll(page, kind, query = '') {
         await page.locator('#group-meals_needed-dinner').check();
     }
     if (kind === 'placement') await page.locator('#group-days_per_week-5').check();
+    await page.locator('#group-has_allergies-yes').check();
     await page.locator('#field-allergies').fill('Peanuts (severe)');
     await page.getByRole('button', { name: 'Continue' }).click();
 

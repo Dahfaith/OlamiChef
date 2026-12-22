@@ -8,8 +8,8 @@ marked *auto*.
 
 - [ ] Client has confirmed the homepage copy, especially the words
       "vetted" and "across South Africa".
-- [ ] Client has approved each "Who it suits" text (Admin → Services → tick
-      "Approved"). Unapproved texts stay hidden on the live site.
+- [ ] Client has approved each "Who it suits" text (Admin → Experiences →
+      Edit → "Approve"). All eight are unapproved and hidden today.
 - [ ] Client has confirmed the experience names: Private dining, Villa
       residencies, Private chef placement, Celebrations, Corporate and private
       events, Holiday culinary experiences, Bespoke catering, Culinary teams
@@ -19,9 +19,14 @@ marked *auto*.
 - [ ] Private dining photo replaced. It is a stock photo of two people
       cooking (used on the Private dining page header and its homepage panel);
       swap it for a real photo, or a food-only one, before launch.
-- [ ] Budget bands: set real bands in Admin → Settings if you want to ask
-      about budget. While none are set, the question is hidden on the live
-      site.
+- [ ] Budget bands: write real bands in Admin → Settings and approve them if
+      you want to ask about budget. Until they are approved the question is
+      hidden on the live site.
+- [ ] Real chefs added in Admin → Chefs (with their agreement) and approved.
+- [ ] Real event photos uploaded in Admin → Gallery, with the consent box
+      ticked for each, and approved. Stock photos never go in the gallery.
+- [ ] Contact details in Admin → Homepage and contact: real email, phone and
+      WhatsApp number. Anything still a placeholder is hidden on the live site.
 
 ## Legal (launch blockers)
 
@@ -34,7 +39,11 @@ marked *auto*.
       the consent box on the booking form has no link to follow.
 - [ ] The adviser also approves the booking consent wording (step 4, "I agree
       that Olami Chef Collective may use these details, including any dietary
-      and allergy information…") and how long booking details are kept.
+      and allergy information, to reply to my enquiry and plan your booking")
+      and how long booking details are kept. Until the notice is approved the
+      wording does not mention it.
+- [ ] Decide how long bookings are kept, then use Admin → booking → Anonymise
+      (or Delete) for older ones.
 - [ ] Information officer registered with the Information Regulator.
 
 ## No draft text on the live site (*auto*)
@@ -47,16 +56,22 @@ marked *auto*.
 - [ ] An email provider is connected and tested before any page tells
       guests to "check your email". Until then, the confirmation page shows
       only the reference number and a tracking link.
-- [ ] Until a provider is connected, the site sends no guest emails at all
-      (the default "log" mailer would copy each email, with the guest's
-      contact details and allergies, into the hosting logs). The live site
-      today still runs the old code, which sends through "log" whenever
-      MAIL_MAILER is not set on Railway: check
-      the Railway logs for booking emails already written there, and decide
-      whether to clear them.
+- [ ] Until a provider is connected, the site sends no emails at all
+      (MAIL_MAILER is "array" on Railway, treated as "no provider"). Admin
+      shows "Email is off" and a plain Save button.
+- [ ] Before MAIL_MAILER was set to "array", the old code may have written
+      booking emails (with guests' details) into the Railway logs: check them
+      and decide whether to clear them.
+- [ ] Logs: guest emails and phone numbers are removed from every log line,
+      and database errors never include the values being saved.
 
 ## Production safety
 
-- [ ] Production database backed up, and the rollback plan read, before
-      deploying.
+- [ ] Production database backed up and checked, and the rollback plan read,
+      before deploying (docs/DEPLOY.md).
 - [ ] Photo upload survives a redeploy (tested only with permission).
+- [ ] Owner sets their own admin password (Settings → Change your password,
+      or `php artisan admin:set-password`), then deletes the `ADMIN_PASSWORD`
+      variable and removes `admin:reset-owner-password` from Railway's
+      pre-deploy command (it does nothing now).
+- [ ] Remove any admin account that looks like a test (Admin → Settings lists them).

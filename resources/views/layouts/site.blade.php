@@ -2,7 +2,7 @@
     Base layout for every public page.
 --}}
 @php
-    $contactInfo = \App\Models\SiteSetting::getValue('contact_info', []);
+    $contactInfo = \App\Support\Content::contactInfo();
     $pageTitle = trim($__env->yieldContent('title')) ?: 'Olami Chef Collective';
 @endphp
 <!DOCTYPE html>
@@ -14,9 +14,18 @@
     <meta name="description" content="@yield('meta_description', 'Private chefs, villa dining and culinary staffing across South Africa.')">
     <meta name="theme-color" content="#F0A63A">
     @stack('head')
+    @if (\App\Support\Content::previewing())
+        <meta name="robots" content="noindex, nofollow">
+    @endif
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 <body class="flex min-h-screen flex-col">
+    @if (\App\Support\Content::previewing())
+        <p class="bg-saffron px-4 py-3 text-center text-sm font-semibold text-aubergine" role="status">
+            Admin preview: drafts are shown and marked. Visitors don’t see them.
+            <a href="{{ request()->fullUrlWithoutQuery(['preview']) }}" class="link ml-2">See the live page</a>
+        </p>
+    @endif
     <x-site.header />
 
     <main id="main" class="flex-1" tabindex="-1">

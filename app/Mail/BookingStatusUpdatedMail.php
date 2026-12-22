@@ -17,7 +17,7 @@ class BookingStatusUpdatedMail extends Mailable
 
     public function envelope(): Envelope
     {
-        $label = Booking::STATUSES[$this->booking->status] ?? ucfirst($this->booking->status);
+        $label = $this->booking->guestStatus();
         return new Envelope(
             subject: "Olami Chef Collective — Booking Update ({$this->booking->reference_number}: {$label})",
         );

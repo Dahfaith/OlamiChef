@@ -44,7 +44,7 @@ class PublicController extends Controller
         $regions = collect(config('olami.regions'))
             ->only($dishes->pluck('region')->filter()->unique()->all());
 
-        $chefs = Chef::where('is_published', true)
+        $chefs = Chef::visible()
             ->orderByDesc('is_featured')
             ->orderBy('display_order')
             ->take(4)
@@ -56,7 +56,7 @@ class PublicController extends Controller
         ];
         $hasStory = $story['body'] !== '';
 
-        $gallery = GalleryItem::where('is_published', true)
+        $gallery = GalleryItem::visible()
             ->orderByDesc('is_featured')
             ->orderBy('display_order')
             ->take(5)
@@ -123,7 +123,7 @@ class PublicController extends Controller
 
     public function chefs(Request $request)
     {
-        $allChefs = Chef::where('is_published', true)->orderByDesc('is_featured')->orderBy('display_order')->get();
+        $allChefs = Chef::visible()->orderByDesc('is_featured')->orderBy('display_order')->get();
         $cuisines = $allChefs
             ->flatMap(fn ($c) => $c->cuisine_expertise ?? [])
             ->unique()
@@ -146,9 +146,9 @@ class PublicController extends Controller
 
     public function chefShow(string $slug)
     {
-        $chef = Chef::where('slug', $slug)->where('is_published', true)->firstOrFail();
+        $chef = Chef::visible()->where('slug', $slug)->firstOrFail();
         $menus = SampleMenu::visible()->where('chef_id', $chef->id)->orderBy('display_order')->get();
-        $photos = $chef->galleryItems()->where('is_published', true)->orderBy('display_order')->take(6)->get();
+        $photos = $chef->galleryItems()->visible()->orderBy('display_order')->take(6)->get();
 
         return view('chefs.show', compact('chef', 'menus', 'photos'));
     }
@@ -163,7 +163,7 @@ class PublicController extends Controller
     public function gallery(Request $request)
     {
         $selectedCategory = $request->query('category', 'all');
-        $published = GalleryItem::where('is_published', true)->orderBy('display_order')->get();
+        $published = GalleryItem::visible()->orderBy('display_order')->get();
         $items = $selectedCategory === 'all'
             ? $published
             : $published->where('category', $selectedCategory)->values();
@@ -183,12 +183,12 @@ class PublicController extends Controller
     {
         abort_unless(Content::privacyVisible(), 404);
 
-        return view('privacy', ['contact' => SiteSetting::getValue('contact_info')]);
+        return view('privacy', ['contact' => Content::contactInfo()]);
     }
 
     public function contact()
     {
-        $contactInfo = SiteSetting::getValue('contact_info');
+        $contactInfo = Content::contactInfo();
         return view('contact', compact('contactInfo'));
     }
 

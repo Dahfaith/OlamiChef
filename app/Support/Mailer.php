@@ -12,6 +12,6 @@ class Mailer
 {
     public static function canSend(): bool
     {
-        return ! in_array(config('mail.default'), ['log', null, ''], true);
+        return ! in_array(config('mail.default'), ['log', 'array', null, ''], true);
     }
 }

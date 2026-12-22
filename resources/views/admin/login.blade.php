@@ -1,42 +1,35 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en-ZA">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Admin Login | Olami Chef Collective</title>
-    <script src="https://cdn.tailwindcss.com"></script>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="robots" content="noindex, nofollow">
+    <title>Sign in · Olami admin</title>
+    @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
-<body class="min-h-screen bg-[#18181B] text-white flex items-center justify-center p-5">
-    <div class="w-full max-w-md bg-[#222226] border border-white/10 rounded-3xl p-8 sm:p-10 space-y-7 shadow-2xl">
-        <div class="text-center space-y-2">
-            <x-logo-primary variant="dark" class="w-48 h-auto mx-auto" />
-            <p class="text-xs uppercase tracking-widest text-[#F26422] font-semibold">Administrative Portal</p>
+<body class="flex min-h-screen items-center justify-center bg-aubergine px-4 py-10 text-aubergine">
+    <main class="w-full max-w-md">
+        <p class="mb-6 text-center font-display text-3xl text-light">Olami Chef Collective</p>
+        <div class="rounded-3xl bg-light p-6 sm:p-10">
+            <h1 class="adm-h1">Admin sign in</h1>
+            <p class="mt-2 text-muted">For the Olami team only.</p>
+
+            @if ($errors->any())
+                <div class="mt-6 rounded-2xl border-l-4 border-ember bg-white p-4 font-semibold" role="alert">{{ $errors->first() }}</div>
+            @endif
+
+            <form method="POST" action="{{ route('admin.login.submit') }}" class="mt-8 space-y-6" data-once>
+                @csrf
+                <x-ui.field name="email" label="Email" type="email" required autocomplete="username" :value="old('email')" />
+                <x-ui.field name="password" label="Password" type="password" required autocomplete="current-password" />
+                <label class="adm-check" for="remember">
+                    <input type="checkbox" id="remember" name="remember" value="1">
+                    <span>Keep me signed in on this device</span>
+                </label>
+                <x-ui.button type="submit" class="w-full" data-busy-label="Signing in…"><span data-label>Sign in</span></x-ui.button>
+            </form>
         </div>
-
-        @if($errors->any())
-            <div class="p-3.5 rounded-xl bg-rose-500/15 border border-rose-500/40 text-xs text-rose-200">
-                {{ $errors->first() }}
-            </div>
-        @endif
-
-        <form method="POST" action="{{ route('admin.login.submit') }}" class="space-y-5">
-            @csrf
-            <div>
-                <label class="block text-xs uppercase tracking-wider text-white/70 mb-1.5">Email Address</label>
-                <input type="email" name="email" required value="{{ old('email') }}" placeholder="owner@olamichef.co.za" class="w-full rounded-xl bg-[#18181B] border border-white/15 px-4 py-3 text-sm text-white focus:outline-none focus:border-[#F26422]">
-            </div>
-            <div>
-                <label class="block text-xs uppercase tracking-wider text-white/70 mb-1.5">Password</label>
-                <input type="password" name="password" required placeholder="••••••••" class="w-full rounded-xl bg-[#18181B] border border-white/15 px-4 py-3 text-sm text-white focus:outline-none focus:border-[#F26422]">
-            </div>
-            <button type="submit" class="w-full py-3.5 rounded-full bg-[#F26422] text-white text-sm font-semibold hover:bg-[#FF7E42] transition-colors">
-                Sign In to Dashboard
-            </button>
-        </form>
-
-        <div class="text-center pt-2 border-t border-white/10">
-            <a href="{{ route('home') }}" class="text-xs text-white/60 hover:text-white">Return to Public Website</a>
-        </div>
-    </div>
+        <p class="mt-6 text-center"><a href="{{ route('home') }}" class="inline-flex min-h-tap items-center font-semibold text-light underline underline-offset-4">Back to the website</a></p>
+    </main>
 </body>
 </html>

@@ -46,7 +46,7 @@ class BookingForm
     public const FIELDS = [
         1 => ['service_slug', 'preferred_chef_id', 'dish_slug', 'menu_slug'],
         2 => ['holiday_length', 'preferred_date', 'preferred_time', 'end_date', 'event_location'],
-        3 => ['guest_count', 'meals_needed', 'days_per_week', 'dietary_requirements', 'allergies', 'cuisine_preferences', 'budget_band', 'additional_info', 'special_requests'],
+        3 => ['guest_count', 'meals_needed', 'days_per_week', 'dietary_requirements', 'has_allergies', 'allergies', 'cuisine_preferences', 'budget_band', 'additional_info', 'special_requests'],
         4 => ['full_name', 'email', 'phone_country_code', 'phone_number', 'privacy_consent'],
     ];
 
@@ -57,6 +57,9 @@ class BookingForm
         'meals_needed' => ['residency'],
         'days_per_week' => ['placement'],
     ];
+
+    /** Answers to "Does anyone have an allergy?" */
+    public const ALLERGY_ANSWERS = ['no' => 'No', 'yes' => 'Yes'];
 
     public const MEALS = ['breakfast' => 'Breakfast', 'lunch' => 'Lunch', 'dinner' => 'Dinner'];
 
@@ -98,6 +101,10 @@ class BookingForm
         if ($field === 'holiday_length') {
             return self::baseKind($data['service_slug'] ?? null) === 'holiday';
         }
+        // Details are asked for only after a "Yes".
+        if ($field === 'allergies') {
+            return ($data['has_allergies'] ?? null) === 'yes';
+        }
 
         return ! isset(self::KIND_FIELDS[$field]) || in_array(self::kind($data), self::KIND_FIELDS[$field], true);
     }
@@ -125,6 +132,26 @@ class BookingForm
         return in_array($serviceSlug, config('olami.celebrating_experiences', []), true)
             ? 'What are we celebrating?'
             : 'Tell us what you need';
+    }
+
+    /** The page title: a stay, a placement, or an evening. */
+    public static function title(array $data): string
+    {
+        return match (self::kind($data)) {
+            'residency' => 'Plan your stay',
+            'placement' => 'Request a private chef',
+            default => 'Plan an evening',
+        };
+    }
+
+    /** Step names, worded for the kind of experience. */
+    public static function stepName(int $step, array $data): string
+    {
+        if ($step === 3 && self::kind($data) === 'placement') {
+            return 'Household and food';
+        }
+
+        return self::STEPS[$step];
     }
 
     /** Field labels, worded for the kind of experience. */
@@ -158,7 +185,8 @@ class BookingForm
             'meals_needed' => 'Meals needed',
             'days_per_week' => 'Days per week',
             'dietary_requirements' => 'Dietary preferences',
-            'allergies' => 'Allergies',
+            'has_allergies' => 'Does anyone have an allergy?',
+            'allergies' => 'Allergy details',
             'cuisine_preferences' => 'Cuisine you’d like',
             'budget_band' => 'Budget',
             'additional_info' => self::occasionLabel($data['service_slug'] ?? null),
@@ -171,17 +199,28 @@ class BookingForm
         ];
     }
 
-    /** Budget bands set in admin (Settings). None are invented. */
-    public static function budgetBands(): array
+    /** Budget bands written in admin (Settings), approved or not. None are invented. */
+    public static function savedBudgetBands(): array
     {
         $bands = SiteSetting::getValue('booking_settings', [])['budget_bands'] ?? [];
 
         return array_values(array_filter(array_map('trim', (array) $bands), 'strlen'));
     }
 
+    public static function budgetBandsApproved(): bool
+    {
+        return (bool) (SiteSetting::getValue('booking_settings', [])['budget_bands_approved'] ?? false);
+    }
+
+    /** The bands guests may choose: approved ones, or drafts in draft view and admin preview. */
+    public static function budgetBands(): array
+    {
+        return self::budgetBandsApproved() || Content::drafts() ? self::savedBudgetBands() : [];
+    }
+
     /**
-     * The budget question shows once real bands are set; before that, only
-     * in draft view (local and preview), never in production.
+     * The budget question shows once real bands are approved; before that,
+     * only in draft view (local and admin preview), never to visitors.
      */
     public static function showBudget(): bool
     {
@@ -225,7 +264,8 @@ class BookingForm
                 'meals_needed.*' => [Rule::in(array_keys(self::MEALS))],
                 'days_per_week' => ['required', 'integer', 'min:1', 'max:7'],
                 'dietary_requirements' => ['nullable', 'string', 'max:500'],
-                'allergies' => ['nullable', 'string', 'max:500'],
+                'has_allergies' => ['required', Rule::in(array_keys(self::ALLERGY_ANSWERS))],
+                'allergies' => ['required', 'string', 'max:500'],
                 'cuisine_preferences' => ['nullable', 'string', 'max:500'],
                 'budget_band' => self::budgetBands() === []
                     ? ['prohibited']
@@ -274,6 +314,9 @@ class BookingForm
             'meals_needed.required' => 'Choose at least one meal.',
             'meals_needed.min' => 'Choose at least one meal.',
             'days_per_week.required' => 'Choose how many days a week.',
+            'has_allergies.required' => 'Choose No or Yes.',
+            'has_allergies.in' => 'Choose No or Yes.',
+            'allergies.required' => 'List each allergy and how severe it is.',
             'budget_band.in' => 'Choose one of the budgets listed.',
             'full_name.required' => 'Enter your name.',
             'email.required' => 'Enter your email address.',
@@ -429,7 +472,15 @@ class BookingForm
         $add(3, 'meals_needed', implode(', ', array_map(fn ($m) => self::MEALS[$m] ?? $m, $meals)));
         $add(3, 'days_per_week', isset($data['days_per_week']) ? (string) $data['days_per_week'] : null);
         if ($contact) {
-            foreach (['dietary_requirements', 'allergies', 'cuisine_preferences', 'budget_band', 'additional_info', 'special_requests'] as $field) {
+            $add(3, 'dietary_requirements', $data['dietary_requirements'] ?? null);
+            if (! in_array('allergies', $skip, true)) {
+                // "None" after a No; older bookings were not asked the yes/no question.
+                $allergy = ($data['has_allergies'] ?? null) === 'no' ? 'None' : ($data['allergies'] ?? null);
+                if (filled($allergy)) {
+                    $rows[3][] = ['Allergies', $allergy];
+                }
+            }
+            foreach (['cuisine_preferences', 'budget_band', 'additional_info', 'special_requests'] as $field) {
                 $add(3, $field, $data[$field] ?? null);
             }
             $add(4, 'full_name', $data['full_name'] ?? null);
@@ -446,7 +497,7 @@ class BookingForm
         $data = $booking->only([
             'service_name', 'preferred_chef_id', 'dish_slug', 'menu_slug', 'holiday_length', 'preferred_date', 'end_date',
             'preferred_time', 'event_location', 'guest_count', 'meals_needed', 'days_per_week',
-            'dietary_requirements', 'allergies', 'cuisine_preferences', 'budget_band', 'additional_info',
+            'dietary_requirements', 'has_allergies', 'allergies', 'cuisine_preferences', 'budget_band', 'additional_info',
             'special_requests', 'full_name', 'email', 'phone_country_code', 'phone_number',
         ]);
         $data['service_slug'] = $booking->service?->slug;

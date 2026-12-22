@@ -9,7 +9,7 @@
 @extends('layouts.site')
 
 @php
-    $contact = \App\Models\SiteSetting::getValue('contact_info');
+    $contact = \App\Support\Content::contactInfo();
     $heroTitle = $copy['hero_title'] ?? 'Exceptional chefs. Extraordinary experiences.';
     $heroIntro = $copy['hero_intro'] ?? '';
     $description = $heroIntro ?: 'Private chefs, villa dining and culinary staffing across South Africa.';

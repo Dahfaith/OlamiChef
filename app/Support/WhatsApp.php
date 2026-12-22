@@ -22,6 +22,6 @@ class WhatsApp
 
     public static function number(): ?string
     {
-        return \App\Models\SiteSetting::getValue('contact_info', [])['whatsapp_number'] ?? null;
+        return \App\Support\Content::contactInfo()['whatsapp_number'] ?? null;
     }
 }

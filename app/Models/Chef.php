@@ -43,4 +43,15 @@ class Chef extends Model
     {
         return $this->hasMany(GalleryItem::class);
     }
+
+    /** Published only; an admin preview (?preview=1) also shows drafts. */
+    public function scopeVisible(\Illuminate\Database\Eloquent\Builder $query): \Illuminate\Database\Eloquent\Builder
+    {
+        return \App\Support\Content::previewing() ? $query : $query->where('is_published', true);
+    }
+
+    public function isDraft(): bool
+    {
+        return ! $this->is_published;
+    }
 }

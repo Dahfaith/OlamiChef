@@ -1,48 +1,41 @@
 @extends('admin.layout')
 
-@section('title', 'Contact Enquiries')
+@section('title', 'Messages')
 
 @section('content')
-<div class="border-b border-slate-200 pb-5">
-    <p class="text-xs uppercase tracking-widest text-[#F26422] font-semibold">Private Concierge</p>
-    <h1 class="text-3xl font-bold">Contact Enquiries Inbox</h1>
-</div>
+    <div>
+        <h1 class="adm-h1">Messages</h1>
+        <p class="mt-2 text-muted">Sent through the Contact page.</p>
+    </div>
 
-<div class="bg-white rounded-2xl border border-slate-200 divide-y divide-slate-100">
-    @forelse($enquiries as $enquiry)
-        <div class="p-6 flex flex-col sm:flex-row sm:items-start justify-between gap-4 {{ $enquiry->is_read ? 'opacity-75' : '' }}">
-            <div class="space-y-2 max-w-3xl">
-                <div class="flex flex-wrap items-center gap-3">
-                    <span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold {{ $enquiry->is_read ? 'bg-slate-100 text-slate-600' : 'bg-[#F26422]/15 text-[#F26422]' }}">
-                        {{ $enquiry->is_read ? 'Read' : 'New' }}
-                    </span>
-                    <h2 class="font-bold text-base">{{ $enquiry->subject }}</h2>
-                    <span class="text-xs text-slate-400">{{ $enquiry->created_at->format('Y-m-d H:i') }}</span>
-                </div>
-                <p class="text-xs text-slate-600">
-                    From: <strong>{{ $enquiry->full_name }}</strong> ({{ $enquiry->email }})
-                    @if($enquiry->phone) · {{ $enquiry->phone }} @endif
-                </p>
-                <p class="text-sm text-slate-800 whitespace-pre-line">{{ $enquiry->message }}</p>
-            </div>
-
-            <div class="flex items-center gap-3 text-xs shrink-0">
-                <form method="POST" action="{{ route('admin.enquiries.toggle', $enquiry) }}">
-                    @csrf @method('PATCH')
-                    <button type="submit" class="px-3.5 py-1.5 rounded-full border border-slate-300 font-semibold hover:border-[#F26422]">
-                        {{ $enquiry->is_read ? 'Mark Unread' : 'Mark Read' }}
-                    </button>
-                </form>
-                <form method="POST" action="{{ route('admin.enquiries.destroy', $enquiry) }}" onsubmit="return confirm('Delete this enquiry?')">
-                    @csrf @method('DELETE')
-                    <button type="submit" class="text-rose-600 font-semibold">Delete</button>
-                </form>
-            </div>
-        </div>
-    @empty
-        <div class="p-12 text-center text-sm text-slate-500">No contact enquiries received yet.</div>
-    @endforelse
-</div>
-
-<div>{{ $enquiries->links() }}</div>
+    @if ($enquiries->isEmpty())
+        <div class="adm-card"><p>No messages yet.</p></div>
+    @else
+        <ul class="space-y-4">
+            @foreach ($enquiries as $enquiry)
+                <li class="adm-card space-y-3 {{ $enquiry->is_read ? '' : 'border-2 border-saffron' }}">
+                    <div class="flex flex-wrap items-center gap-2">
+                        @unless ($enquiry->is_read)<span class="adm-badge bg-saffron text-aubergine">Unread</span>@endunless
+                        <h2 class="font-display text-xl">{{ $enquiry->subject }}</h2>
+                    </div>
+                    <p class="text-sm text-muted">{{ $enquiry->full_name }} · {{ \App\Support\Format::dateTime($enquiry->created_at) }}</p>
+                    <p class="whitespace-pre-line">{{ $enquiry->message }}</p>
+                    <div class="flex flex-wrap gap-2">
+                        @if ($enquiry->email)
+                            <a href="mailto:{{ $enquiry->email }}?subject={{ rawurlencode('Re: ' . $enquiry->subject) }}" class="btn-secondary btn-sm break-all">Email {{ $enquiry->email }}</a>
+                        @endif
+                        @if ($enquiry->phone)
+                            <a href="tel:{{ preg_replace('/[^\d+]/', '', $enquiry->phone) }}" class="btn-secondary btn-sm">Call {{ $enquiry->phone }}</a>
+                        @endif
+                        <form method="POST" action="{{ route('admin.enquiries.toggle', $enquiry) }}">
+                            @csrf @method('PATCH')
+                            <button type="submit" class="btn-secondary btn-sm">{{ $enquiry->is_read ? 'Mark as unread' : 'Mark as read' }}</button>
+                        </form>
+                        <x-admin.confirm-delete :action="route('admin.enquiries.destroy', $enquiry)" label="Delete" />
+                    </div>
+                </li>
+            @endforeach
+        </ul>
+        {{ $enquiries->links('admin.partials.pagination') }}
+    @endif
 @endsection

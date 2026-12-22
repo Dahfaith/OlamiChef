@@ -47,7 +47,7 @@ class AdminHomepageCopyTest extends TestCase
     {
         $this->actingAs($this->admin())->get(route('admin.content.index'))
             ->assertOk()
-            ->assertSee('New homepage copy (redesign)')
+            ->assertSee('Homepage copy')
             ->assertSee('A tasting menu cooked and served in your own home', false);
     }
 

@@ -14,7 +14,7 @@ class ExperienceCopy
     public const SUITS = [
         'private-dining' => 'Hosts who would like a tasting menu at home, from two guests to a full table, without cooking or clearing up.',
         'luxury-villa-stays' => 'Guests in a villa or holiday home who want meals taken care of for the whole stay or for selected days.',
-        'private-chef-services' => 'Households that need a chef for a short time or on an ongoing basis, including those following a set diet.',
+        'private-chef-services' => 'Households that need a private chef for a short time or on an ongoing basis.',
         'celebrations-and-special-occasions' => 'Anyone marking a birthday, anniversary, engagement or family reunion who wants the meal built around their guests.',
         'corporate-and-private-events' => 'Companies and hosts planning board dinners, client evenings or receptions in a private space.',
         'holiday-culinary-experiences' => 'Families and groups away for the festive season, a long weekend or a holiday who would rather not cook.',

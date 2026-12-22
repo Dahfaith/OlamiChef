@@ -14,7 +14,8 @@
 @php
     use App\Support\BookingForm;
     use App\Support\Content;
-    $stepName = BookingForm::STEPS[$step];
+    $stepName = BookingForm::stepName($step, $draft);
+    $title = BookingForm::title($draft);
     $first = BookingForm::firstIncomplete($draft) ?? 5;
     $slug = $draft['service_slug'] ?? null;
     $chosen = $services->firstWhere('slug', $slug);
@@ -22,7 +23,7 @@
     $errorCount = count($errors->all());
 @endphp
 
-@section('title', ($step === 1 ? 'Plan an evening' : "Step {$step} of 5: {$stepName} · Plan an evening") . ' · Olami Chef Collective')
+@section('title', ($step === 1 ? $title : "Step {$step} of 5: {$stepName} · {$title}") . ' · Olami Chef Collective')
 @section('meta_description', 'Send a booking enquiry to Olami Chef Collective. Every request is reviewed before it is confirmed.')
 @section('no_whatsapp', '1')
 
@@ -32,7 +33,7 @@
 
 @section('content')
     @if ($step === 1)
-        <x-ui.page-header tone="ember" title="Plan an evening" size="lg">
+        <x-ui.page-header tone="ember" :title="$title" size="lg">
             <x-slot:intro>
                 Tell us about your occasion. This sends an enquiry, not an instant reservation: we review every request and contact you to confirm.
             </x-slot:intro>
@@ -40,7 +41,7 @@
     @else
         <section class="tone-ember" aria-labelledby="page-title">
             <div class="container-page py-8 lg:py-10">
-                <h1 id="page-title" class="font-display text-display-sm">Plan an evening</h1>
+                <h1 id="page-title" class="font-display text-display-sm">{{ $title }}</h1>
             </div>
         </section>
     @endif
@@ -53,8 +54,8 @@
                 <div class="h-full rounded-full bg-ember" style="width: {{ $step * 20 }}%"></div>
             </div>
             <ol class="mt-4 hidden gap-3 lg:grid lg:grid-cols-5">
-                @foreach (BookingForm::STEPS as $n => $name)
-                    @php $reachable = $n <= $first && $n !== $step; @endphp
+                @foreach (array_keys(BookingForm::STEPS) as $n)
+                    @php $reachable = $n <= $first && $n !== $step; $name = BookingForm::stepName($n, $draft); @endphp
                     <li class="flex">
                         @if ($reachable)
                             <a href="{{ BookingForm::url('book', ['step' => $n]) }}" class="group flex min-h-tap w-full items-center gap-3 border-t-4 border-aubergine pt-3 font-semibold">
@@ -98,7 +99,7 @@
                         <p class="font-semibold">{{ $errorCount === 1 ? 'One answer needs a look.' : "{$errorCount} answers need a look." }}</p>
                         <ul class="mt-2 list-disc space-y-1 pl-5">
                             @foreach ($errors->getMessages() as $field => $messages)
-                                @php $target = in_array(strtok($field, '.'), ['service_slug', 'holiday_length', 'meals_needed', 'days_per_week'], true) ? 'group-' . strtok($field, '.') : ($field === 'privacy_consent' ? 'field-privacy_consent' : 'field-' . $field); @endphp
+                                @php $target = in_array(strtok($field, '.'), ['service_slug', 'holiday_length', 'meals_needed', 'days_per_week', 'has_allergies'], true) ? 'group-' . strtok($field, '.') : ($field === 'privacy_consent' ? 'field-privacy_consent' : 'field-' . $field); @endphp
                                 <li><a href="#{{ $target }}" class="link">{{ $messages[0] }}</a></li>
                             @endforeach
                         </ul>
@@ -178,8 +179,10 @@
                                     @endif
                                     <x-ui.field name="dietary_requirements" label="Dietary preferences" :value="$draft['dietary_requirements'] ?? null"
                                         hint="For example halal, kosher, vegetarian, no pork." />
-                                    <x-ui.field name="allergies" label="Allergies" type="textarea" :value="$draft['allergies'] ?? null"
-                                        hint="List every allergy and how severe it is, so the chef can plan safely. Leave this empty if there are none." />
+                                    <x-ui.choice-group name="has_allergies" legend="Does anyone have an allergy?"
+                                        :options="BookingForm::ALLERGY_ANSWERS" :value="$draft['has_allergies'] ?? null" required columns="grid-cols-2 max-w-sm" />
+                                    <x-ui.field name="allergies" label="If yes, list each allergy" type="textarea" :optional="false" :value="$draft['allergies'] ?? null"
+                                        hint="Include how severe each one is, so the chef can plan safely. Needed if you answered yes." />
                                     <x-ui.field name="cuisine_preferences" label="Cuisine you’d like" :value="$draft['cuisine_preferences'] ?? null"
                                         placeholder="e.g. Modern South African, seafood" />
                                     @if (BookingForm::showBudget())
@@ -227,7 +230,7 @@
                                             @if ($consentError) aria-invalid="true" aria-describedby="field-privacy_consent-error" @endif
                                             @if ($consentFocus) autofocus @endif>
                                         <span>
-                                            I agree that Olami Chef Collective may use these details, including any dietary and allergy information, to reply to my enquiry and plan the event, as described in the privacy notice.
+                                            I agree that Olami Chef Collective may use these details, including any dietary and allergy information, to reply to my enquiry and plan your booking{{ Content::privacyVisible() ? ', as described in the privacy notice' : '' }}.
                                             <span class="text-ember" aria-hidden="true">*</span>
                                             @if (Content::drafts())<x-ui.draft-badge />@endif
                                         </span>
@@ -261,9 +264,9 @@
                         @foreach ($summary as $n => $rows)
                             <section aria-labelledby="review-{{ $n }}" class="border-t-2 border-aubergine pt-6">
                                 <div class="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-2">
-                                    <h3 id="review-{{ $n }}" class="font-display text-2xl">{{ BookingForm::STEPS[$n] }}</h3>
+                                    <h3 id="review-{{ $n }}" class="font-display text-2xl">{{ BookingForm::stepName($n, $draft) }}</h3>
                                     <a href="{{ BookingForm::url('book', ['step' => $n, 'from' => 'review']) }}" class="link inline-flex min-h-tap items-center">
-                                        Edit<span class="sr-only"> {{ mb_strtolower(BookingForm::STEPS[$n]) }}</span>
+                                        Edit<span class="sr-only"> {{ mb_strtolower(BookingForm::stepName($n, $draft)) }}</span>
                                     </a>
                                 </div>
                                 <dl class="mt-4 divide-y divide-line">

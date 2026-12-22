@@ -174,6 +174,7 @@ class PublicPagesTest extends TestCase
             'event_location' => 'Constantia',
             'guest_count' => 6,
             'privacy_consent' => '1',
+            'has_allergies' => 'no',
         ])->assertRedirect(route('book.received'));
 
         $booking = Booking::firstOrFail();

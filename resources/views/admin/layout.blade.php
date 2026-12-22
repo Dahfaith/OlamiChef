@@ -1,65 +1,77 @@
+{{--
+    Admin layout. Phones: a top bar with a Menu button (works without
+    JavaScript, <details>). Desktop: a fixed sidebar.
+--}}
+@php
+    $newCount = \App\Models\Booking::where('status', 'new')->count();
+    $unread = \App\Models\ContactEnquiry::where('is_read', false)->count();
+    $admin = request()->attributes->get('adminUser');
+    $nav = [
+        ['admin.dashboard', 'admin.dashboard', 'Overview', null],
+        ['admin.bookings.index', 'admin.bookings.*', 'Bookings', $newCount ? "{$newCount} new" : null],
+        ['admin.enquiries.index', 'admin.enquiries.*', 'Messages', $unread ? "{$unread} unread" : null],
+        ['admin.dishes.index', 'admin.dishes.*', 'Dishes', null],
+        ['admin.menus.index', 'admin.menus.*', 'Sample menus', null],
+        ['admin.faqs.index', 'admin.faqs.*', 'FAQs', null],
+        ['admin.chefs.index', 'admin.chefs.*', 'Chefs', null],
+        ['admin.gallery.index', 'admin.gallery.*', 'Gallery', null],
+        ['admin.services.index', 'admin.services.*', 'Experiences', null],
+        ['admin.content.index', 'admin.content.*', 'Homepage and contact', null],
+        ['admin.settings.index', 'admin.settings.*', 'Settings', null],
+    ];
+@endphp
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en-ZA">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>@yield('title', 'Admin Dashboard') | Olami Chef Collective</title>
-    <script src="https://cdn.tailwindcss.com"></script>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="robots" content="noindex, nofollow">
+    <title>@yield('title', 'Admin') · Olami admin</title>
+    @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
-<body class="min-h-screen bg-[#F4F7F9] text-[#18181B] flex">
-    <!-- Sidebar -->
-    <aside class="hidden lg:flex w-64 shrink-0 bg-[#18181B] text-white flex-col justify-between">
-        <div>
-            <div class="h-20 px-5 flex items-center border-b border-white/10">
-                <a href="{{ route('admin.dashboard') }}">
-                    <x-logo-horizontal variant="dark" class="h-9 w-auto" />
-                </a>
-            </div>
-            <nav class="p-4 space-y-1 text-xs uppercase tracking-wider font-semibold">
-                <a href="{{ route('admin.dashboard') }}" class="block px-4 py-3 rounded-xl {{ request()->routeIs('admin.dashboard') ? 'bg-[#F26422] text-white' : 'text-white/75 hover:bg-white/5' }}">Overview</a>
-                <a href="{{ route('admin.bookings.index') }}" class="block px-4 py-3 rounded-xl {{ request()->routeIs('admin.bookings.*') ? 'bg-[#F26422] text-white' : 'text-white/75 hover:bg-white/5' }}">Bookings</a>
-                <a href="{{ route('admin.enquiries.index') }}" class="block px-4 py-3 rounded-xl {{ request()->routeIs('admin.enquiries.*') ? 'bg-[#F26422] text-white' : 'text-white/75 hover:bg-white/5' }}">Enquiries</a>
-                <a href="{{ route('admin.chefs.index') }}" class="block px-4 py-3 rounded-xl {{ request()->routeIs('admin.chefs.*') ? 'bg-[#F26422] text-white' : 'text-white/75 hover:bg-white/5' }}">Chefs</a>
-                <a href="{{ route('admin.services.index') }}" class="block px-4 py-3 rounded-xl {{ request()->routeIs('admin.services.*') ? 'bg-[#F26422] text-white' : 'text-white/75 hover:bg-white/5' }}">Services</a>
-                <a href="{{ route('admin.gallery.index') }}" class="block px-4 py-3 rounded-xl {{ request()->routeIs('admin.gallery.*') ? 'bg-[#F26422] text-white' : 'text-white/75 hover:bg-white/5' }}">Gallery</a>
-                <a href="{{ route('admin.content.index') }}" class="block px-4 py-3 rounded-xl {{ request()->routeIs('admin.content.*') ? 'bg-[#F26422] text-white' : 'text-white/75 hover:bg-white/5' }}">Website Content</a>
-                <a href="{{ route('admin.settings.index') }}" class="block px-4 py-3 rounded-xl {{ request()->routeIs('admin.settings.*') ? 'bg-[#F26422] text-white' : 'text-white/75 hover:bg-white/5' }}">Settings</a>
-            </nav>
-        </div>
+<body class="min-h-screen bg-light text-aubergine lg:flex">
+    <a href="#main" class="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:rounded-full focus:bg-saffron focus:px-5 focus:py-3 focus:font-semibold">Skip to content</a>
 
-        <div class="p-4 border-t border-white/10 space-y-3 text-xs">
-            <a href="{{ route('home') }}" target="_blank" class="block px-3 py-2 rounded-lg border border-white/15 text-white/80 hover:text-white text-center">View Public Site ↗</a>
-            <form method="POST" action="{{ route('admin.logout') }}">
-                @csrf
-                <button type="submit" class="w-full py-2 rounded-lg bg-rose-500/15 text-rose-300 hover:bg-rose-500/25">Sign Out</button>
-            </form>
-        </div>
+    {{-- Phones and tablets --}}
+    <header class="sticky top-0 z-40 bg-aubergine text-light lg:hidden">
+        <details class="group">
+            <summary class="flex min-h-16 cursor-pointer list-none items-center justify-between gap-4 px-4 [&::-webkit-details-marker]:hidden">
+                <span class="font-display text-xl">Olami admin</span>
+                <span class="inline-flex min-h-tap items-center gap-2 rounded-full border-2 border-light/40 px-4 text-sm font-semibold">
+                    <span class="group-open:hidden">Menu</span><span class="hidden group-open:inline">Close</span>
+                    @if ($newCount)<span class="adm-badge bg-saffron text-aubergine">{{ $newCount }} new</span>@endif
+                </span>
+            </summary>
+            <nav aria-label="Admin" class="max-h-[calc(100vh-4rem)] overflow-y-auto border-t border-line-on-dark px-3 pb-5 pt-3">
+                @include('admin.partials.nav')
+            </nav>
+        </details>
+    </header>
+
+    {{-- Desktop --}}
+    <aside class="hidden w-72 shrink-0 flex-col bg-aubergine text-light lg:sticky lg:top-0 lg:flex lg:h-screen">
+        <a href="{{ route('admin.dashboard') }}" class="flex min-h-20 items-center px-7 font-display text-2xl">Olami admin</a>
+        <nav aria-label="Admin" class="flex-1 overflow-y-auto px-3 pb-6">
+            @include('admin.partials.nav')
+        </nav>
     </aside>
 
-    <!-- Main -->
-    <div class="flex-1 flex flex-col min-w-0">
-        <header class="lg:hidden bg-[#18181B] text-white px-4 py-3 flex items-center justify-between">
-            <x-logo-horizontal variant="dark" class="h-8 w-auto" />
-            <div class="flex items-center gap-3 text-xs">
-                <a href="{{ route('admin.bookings.index') }}" class="underline">Bookings</a>
-                <form method="POST" action="{{ route('admin.logout') }}">
-                    @csrf
-                    <button type="submit" class="text-rose-300">Logout</button>
-                </form>
-            </div>
-        </header>
-
-        <main class="flex-1 p-5 sm:p-8 lg:p-10 max-w-7xl w-full mx-auto space-y-6">
-            @if(session('success'))
-                <div class="p-4 rounded-xl bg-emerald-50 border border-emerald-200 text-sm text-emerald-800">
-                    {{ session('success') }}
+    <div class="min-w-0 flex-1">
+        <main id="main" tabindex="-1" class="mx-auto w-full max-w-6xl space-y-6 px-4 py-6 sm:px-8 sm:py-10">
+            @if (session('success'))
+                <div class="rounded-2xl border-l-4 border-aubergine bg-white p-4 font-semibold" role="status">{{ session('success') }}</div>
+            @endif
+            @if ($errors->any())
+                <div class="rounded-2xl border-l-4 border-ember bg-white p-4" role="alert">
+                    <p class="font-semibold">{{ count($errors->all()) === 1 ? 'One thing needs a look:' : 'A few things need a look:' }}</p>
+                    <ul class="mt-1 list-disc pl-5">@foreach ($errors->all() as $e)<li>{{ $e }}</li>@endforeach</ul>
                 </div>
             @endif
-            @if($errors->any())
-                <div class="p-4 rounded-xl bg-rose-50 border border-rose-200 text-sm text-rose-800">
-                    {{ $errors->first() }}
-                </div>
-            @endif
+            @foreach (['anonymise', 'delete'] as $bag)
+                @if ($errors->{$bag}->any())
+                    <div class="rounded-2xl border-l-4 border-ember bg-white p-4" role="alert">{{ $errors->{$bag}->first() }}</div>
+                @endif
+            @endforeach
 
             @yield('content')
         </main>

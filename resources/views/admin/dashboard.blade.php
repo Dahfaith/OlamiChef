@@ -3,71 +3,83 @@
 @section('title', 'Overview')
 
 @section('content')
-<div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-slate-200 pb-5">
     <div>
-        <p class="text-xs uppercase tracking-widest text-[#F26422] font-semibold">Dashboard</p>
-        <h1 class="text-3xl font-bold">Overview</h1>
+        <h1 class="adm-h1">Overview</h1>
+        <p class="mt-2 text-muted">Today in South Africa: {{ \App\Support\Format::longDate(\App\Support\BookingForm::today()) }}</p>
     </div>
-    <a href="{{ route('admin.bookings.index') }}" class="px-5 py-2.5 rounded-full bg-[#F26422] text-white text-xs font-semibold w-fit">
-        Manage Bookings →
-    </a>
-</div>
 
-<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
-    <div class="bg-white rounded-2xl border border-slate-200 p-6">
-        <p class="text-xs uppercase tracking-wider text-slate-500">Total Requests</p>
-        <p class="text-3xl font-bold mt-2">{{ $totalCount }}</p>
-    </div>
-    <div class="bg-white rounded-2xl border border-slate-200 p-6">
-        <p class="text-xs uppercase tracking-wider text-slate-500">Pending / Review</p>
-        <p class="text-3xl font-bold mt-2 text-amber-600">{{ $pendingCount }}</p>
-    </div>
-    <div class="bg-white rounded-2xl border border-slate-200 p-6">
-        <p class="text-xs uppercase tracking-wider text-slate-500">Approved Bookings</p>
-        <p class="text-3xl font-bold mt-2 text-emerald-600">{{ $approvedCount }}</p>
-    </div>
-    <div class="bg-white rounded-2xl border border-slate-200 p-6">
-        <p class="text-xs uppercase tracking-wider text-slate-500">Declined Requests</p>
-        <p class="text-3xl font-bold mt-2 text-rose-600">{{ $declinedCount }}</p>
-    </div>
-</div>
-
-<div class="bg-white rounded-2xl border border-slate-200 overflow-hidden">
-    <div class="px-6 py-4 border-b border-slate-200 flex items-center justify-between">
-        <h2 class="text-lg font-bold">Recent Booking Activity</h2>
-        <a href="{{ route('admin.bookings.index') }}" class="text-xs font-semibold text-[#F26422]">View All →</a>
-    </div>
-    @if($recentBookings->isEmpty())
-        <div class="p-10 text-center text-sm text-slate-500">No booking requests submitted yet.</div>
-    @else
-        <div class="overflow-x-auto">
-            <table class="w-full text-left text-sm">
-                <thead class="bg-slate-50 text-xs uppercase text-slate-500 border-b border-slate-200">
-                    <tr>
-                        <th class="px-5 py-3">Reference</th>
-                        <th class="px-5 py-3">Client</th>
-                        <th class="px-5 py-3">Experience</th>
-                        <th class="px-5 py-3">Date</th>
-                        <th class="px-5 py-3">Status</th>
-                    </tr>
-                </thead>
-                <tbody class="divide-y divide-slate-100">
-                    @foreach($recentBookings as $b)
-                        <tr>
-                            <td class="px-5 py-3.5 font-mono text-xs">{{ $b->reference_number }}</td>
-                            <td class="px-5 py-3.5">{{ $b->full_name }}</td>
-                            <td class="px-5 py-3.5">{{ $b->service_name }}</td>
-                            <td class="px-5 py-3.5">{{ $b->preferred_date }}</td>
-                            <td class="px-5 py-3.5">
-                                <span class="px-2.5 py-1 rounded-full text-xs font-semibold bg-slate-100">
-                                    {{ \App\Models\Booking::STATUSES[$b->status] ?? $b->status }}
-                                </span>
-                            </td>
-                        </tr>
-                    @endforeach
-                </tbody>
-            </table>
+    @unless ($emailOn)
+        <div class="rounded-2xl border-l-4 border-saffron bg-white p-4">
+            <p class="font-semibold">Email is off.</p>
+            <p class="mt-1 text-muted">No email provider is connected, so guests get no emails from the site. Reply to new bookings by phone, WhatsApp or your own email.</p>
         </div>
-    @endif
-</div>
+    @endunless
+
+    <section aria-labelledby="counts-title">
+        <h2 id="counts-title" class="sr-only">Bookings by status</h2>
+        <ul class="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
+            @foreach (\App\Models\Booking::STATUSES as $key => $label)
+                <li>
+                    <a href="{{ route('admin.bookings.index', ['status' => $key]) }}"
+                       class="block rounded-3xl border p-4 transition-colors hover:border-aubergine {{ $key === 'new' ? 'border-saffron bg-saffron' : 'border-line bg-white' }}">
+                        <span class="block text-sm font-semibold">{{ $label }}</span>
+                        <span class="mt-1 block font-display text-4xl">{{ $counts[$key] ?? 0 }}</span>
+                    </a>
+                </li>
+            @endforeach
+        </ul>
+        <p class="mt-3 text-sm text-muted">{{ $total }} {{ $total === 1 ? 'booking' : 'bookings' }} in all. @if ($unread)<a href="{{ route('admin.enquiries.index') }}" class="link">{{ $unread }} unread {{ $unread === 1 ? 'message' : 'messages' }}</a>.@endif</p>
+    </section>
+
+    <div class="grid gap-6 lg:grid-cols-2">
+        <section class="adm-card" aria-labelledby="new-title">
+            <div class="flex items-center justify-between gap-4">
+                <h2 id="new-title" class="adm-h2">New bookings</h2>
+                <a href="{{ route('admin.bookings.index', ['status' => 'new']) }}" class="link inline-flex min-h-tap items-center">See all</a>
+            </div>
+            @forelse ($newBookings as $b)
+                <a href="{{ route('admin.bookings.show', $b) }}" class="mt-3 block rounded-2xl border border-line p-4 hover:border-aubergine">
+                    <span class="block font-semibold">{{ $b->full_name }}</span>
+                    <span class="block text-sm text-muted">{{ $b->service_name }} · {{ \App\Support\Format::eventDate($b->getRawOriginal('preferred_date')) }} · {{ $b->guest_count }} {{ $b->guest_count == 1 ? 'guest' : 'guests' }}</span>
+                    <span class="mt-1 block font-mono text-xs text-muted">{{ $b->reference_number }} · received {{ \App\Support\Format::dateTime($b->created_at) }}</span>
+                </a>
+            @empty
+                <p class="mt-4 text-muted">No new bookings. Well done.</p>
+            @endforelse
+        </section>
+
+        <section class="adm-card" aria-labelledby="upcoming-title">
+            <h2 id="upcoming-title" class="adm-h2">Coming up (confirmed)</h2>
+            @forelse ($upcoming as $b)
+                <a href="{{ route('admin.bookings.show', $b) }}" class="mt-3 flex items-start justify-between gap-4 rounded-2xl border border-line p-4 hover:border-aubergine">
+                    <span>
+                        <span class="block font-semibold">{{ \App\Support\Format::eventDate($b->getRawOriginal('preferred_date'), true) }}</span>
+                        <span class="block text-sm text-muted">{{ $b->service_name }} · {{ $b->full_name }}</span>
+                    </span>
+                    <span class="text-sm">{{ $b->assignedChef?->name ?? 'No chef yet' }}</span>
+                </a>
+            @empty
+                <p class="mt-4 text-muted">No confirmed bookings coming up.</p>
+            @endforelse
+        </section>
+    </div>
+
+    <section class="adm-card" aria-labelledby="drafts-title">
+        <h2 id="drafts-title" class="adm-h2">Waiting for approval</h2>
+        <p class="mt-2 text-muted">Drafts never show on the website. Check each one with Preview, then approve it.</p>
+        <ul class="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            @foreach ($drafts as $label => [$count, $url])
+                <li>
+                    <a href="{{ $url }}" class="flex min-h-tap items-center justify-between gap-3 rounded-2xl border border-line p-4 hover:border-aubergine">
+                        <span class="font-semibold">{{ $label }}</span>
+                        @if ($count)
+                            <span class="adm-badge bg-saffron text-aubergine">{{ $count }} draft{{ $count === 1 ? '' : 's' }}</span>
+                        @else
+                            <span class="text-sm text-muted">All approved</span>
+                        @endif
+                    </a>
+                </li>
+            @endforeach
+        </ul>
+    </section>
 @endsection

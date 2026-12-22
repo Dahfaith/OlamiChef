@@ -5,7 +5,7 @@
         <p style="font-family: sans-serif; font-size: 14px; line-height: 1.6;">Dear {{ $booking->full_name }},</p>
         <p style="font-family: sans-serif; font-size: 14px; line-height: 1.6;">
             Your culinary enquiry <strong>{{ $booking->reference_number }}</strong> for <strong>{{ $booking->service_name }}</strong> on <strong>{{ $booking->preferred_date }}</strong> has been updated to:
-            <strong>{{ \App\Models\Booking::STATUSES[$booking->status] ?? ucfirst($booking->status) }}</strong>.
+            <strong>{{ $booking->guestStatus() }}</strong>.
         </p>
         <p style="font-family: sans-serif; font-size: 13px; color: #64748B;">Our concierge will be in touch with any further arrangements.</p>
     </div>

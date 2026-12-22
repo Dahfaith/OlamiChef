@@ -3,83 +3,102 @@
 @section('title', 'Settings')
 
 @section('content')
-<div class="border-b border-slate-200 pb-5">
-    <p class="text-xs uppercase tracking-widest text-[#F26422] font-semibold">Configuration</p>
-    <h1 class="text-3xl font-bold">Settings</h1>
-</div>
+    <h1 class="adm-h1">Settings</h1>
 
-<form method="POST" action="{{ route('admin.settings.notifications') }}" class="bg-white rounded-2xl border border-slate-200 p-6 space-y-4">
-    @csrf
-    <h2 class="text-xl font-bold">Booking Notification Settings</h2>
-    <div>
-        <label class="block text-xs uppercase text-slate-500 mb-1">Owner Notification Email</label>
-        <input type="email" name="owner_notification_email" value="{{ $notifications['owner_notification_email'] ?? '' }}" placeholder="owner@olamichef.co.za" class="w-full max-w-md rounded-xl border border-slate-300 px-3 py-2 text-sm">
-    </div>
-    <label class="inline-flex items-center gap-2 text-xs font-semibold">
-        <input type="checkbox" name="email_notifications_enabled" value="1" {{ ($notifications['email_notifications_enabled'] ?? true) ? 'checked' : '' }}>
-        Enable Email Notifications
-    </label>
-    <div>
-        <button type="submit" class="px-6 py-2.5 rounded-full bg-[#18181B] text-white text-xs font-semibold hover:bg-[#F26422]">Save Settings</button>
-    </div>
-</form>
-
-<form method="POST" action="{{ route('admin.settings.booking') }}" class="bg-white rounded-2xl border border-slate-200 p-6 space-y-4">
-    @csrf
-    <h2 class="text-xl font-bold">Booking Form: Budget Bands</h2>
-    <p class="text-sm text-slate-600 max-w-2xl">One band per line, exactly as guests should see it, for example a rand range you actually quote. Leave empty to hide the budget question on the live site. Guests can always choose "Prefer not to say".</p>
-    <div>
-        <label for="budget_bands" class="block text-xs uppercase text-slate-500 mb-1">Budget bands</label>
-        <textarea id="budget_bands" name="budget_bands" rows="5" class="w-full max-w-md rounded-xl border border-slate-300 px-3 py-2 text-sm">{{ old('budget_bands', implode("\n", $budgetBands)) }}</textarea>
-        @error('budget_bands')<p class="text-xs text-red-600 mt-1">{{ $message }}</p>@enderror
-    </div>
-    <div>
-        <button type="submit" class="px-6 py-2.5 rounded-full bg-[#18181B] text-white text-xs font-semibold hover:bg-[#F26422]">Save Budget Bands</button>
-    </div>
-</form>
-
-<div class="bg-white rounded-2xl border border-slate-200 p-6 space-y-6">
-    <h2 class="text-xl font-bold">Administrator Access</h2>
-    <div class="divide-y divide-slate-100">
-        @foreach($admins as $a)
-            <div class="py-3 flex items-center justify-between text-sm">
-                <div>
-                    <p class="font-semibold">{{ $a->full_name }} <span class="text-xs text-[#F26422]">({{ $a->role }})</span></p>
-                    <p class="text-xs text-slate-500">{{ $a->email }}</p>
-                </div>
-                <span class="text-xs px-2.5 py-1 rounded-full {{ $a->is_active ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-100 text-slate-500' }}">
-                    {{ $a->is_active ? 'Active' : 'Inactive' }}
-                </span>
-            </div>
-        @endforeach
-    </div>
-
-    @if($currentAdmin->role === 'owner')
-        <form method="POST" action="{{ route('admin.settings.admins.store') }}" class="bg-slate-50 rounded-xl p-5 space-y-4">
+    <section class="adm-card space-y-4" aria-labelledby="email-title">
+        <h2 id="email-title" class="adm-h2">Email</h2>
+        @if ($emailOn)
+            <p><span class="adm-badge bg-aubergine text-light">On</span> An email provider is connected.</p>
+        @else
+            <p><span class="adm-badge bg-saffron text-aubergine">Off</span> No email provider is connected, so the site sends no emails to guests or to you. New bookings appear here.</p>
+        @endif
+        <form method="POST" action="{{ route('admin.settings.notifications') }}" class="space-y-4" data-once>
             @csrf
-            <h3 class="text-xs font-semibold uppercase tracking-wider text-slate-600">Add Administrator</h3>
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <input type="text" name="full_name" required placeholder="Full Name" class="rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm">
-                <input type="email" name="email" required placeholder="Email Address" class="rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm">
-                <input type="password" name="password" required minlength="8" placeholder="Password (min 8 chars)" class="rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm">
-                <select name="role" class="rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm">
-                    <option value="manager">Manager</option>
-                    <option value="owner">Owner</option>
-                </select>
-            </div>
-            <button type="submit" class="px-5 py-2.5 rounded-full bg-[#F26422] text-white text-xs font-semibold">Create Admin</button>
+            <x-ui.field name="owner_notification_email" label="Send new-booking alerts to" type="email" :value="$notifications['owner_notification_email'] ?? ''" hint="Used once email is on." />
+            <label class="adm-check" for="email_notifications_enabled">
+                <input type="checkbox" id="email_notifications_enabled" name="email_notifications_enabled" value="1" @checked($notifications['email_notifications_enabled'] ?? true)>
+                <span>Email me about each new booking</span>
+            </label>
+            <x-ui.button type="submit" size="sm">Save</x-ui.button>
         </form>
-    @endif
-</div>
+    </section>
 
-<form method="POST" action="{{ route('admin.settings.password') }}" class="bg-white rounded-2xl border border-slate-200 p-6 space-y-4">
-    @csrf
-    <h2 class="text-xl font-bold">Change My Password</h2>
-    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
-        <input type="password" name="current_password" required placeholder="Current Password" class="rounded-xl border border-slate-300 px-3 py-2 text-sm">
-        <input type="password" name="password" required minlength="8" placeholder="New Password (min 8 chars)" class="rounded-xl border border-slate-300 px-3 py-2 text-sm">
-        <input type="password" name="password_confirmation" required minlength="8" placeholder="Confirm New Password" class="rounded-xl border border-slate-300 px-3 py-2 text-sm">
-    </div>
-    <button type="submit" class="px-6 py-2.5 rounded-full bg-[#18181B] text-white text-xs font-semibold hover:bg-[#F26422]">Update Password</button>
-</form>
+    <form method="POST" action="{{ route('admin.settings.booking') }}" class="adm-card space-y-5" data-once aria-labelledby="budget-title">
+        @csrf
+        <div class="flex flex-wrap items-center gap-3">
+            <h2 id="budget-title" class="adm-h2">Budget bands</h2>
+            @if ($budgetBands)<x-admin.state :approved="$budgetApproved" />@endif
+        </div>
+        <p class="text-muted">The budget question on the booking form. Write your own bands, one per line, in rand (e.g. “R5 000 – R10 000”). Guests see the question only once the bands are approved; while the list is empty it is hidden.</p>
+        <x-ui.field name="budget_bands" label="Bands, one per line" type="textarea" rows="6" :value="implode(chr(10), $budgetBands)" />
+        <x-admin.status-choice :value="$budgetApproved ? 'approved' : 'draft'" hint="Approved bands show to guests. Preview shows the booking form with draft bands." />
+        <div class="flex flex-col gap-3 sm:flex-row">
+            <x-ui.button type="submit" data-busy-label="Saving…"><span data-label>Save</span></x-ui.button>
+            <x-ui.button :href="route('book', ['preview' => 1])" variant="secondary" target="_blank" rel="noopener">Preview the booking form<span class="sr-only"> (opens in a new tab)</span></x-ui.button>
+        </div>
+    </form>
+
+    <section class="adm-card space-y-5" aria-labelledby="admins-title">
+        <h2 id="admins-title" class="adm-h2">Admin accounts</h2>
+        <ul class="divide-y divide-line">
+            @foreach ($admins as $a)
+                <li class="flex flex-wrap items-center justify-between gap-2 py-3">
+                    <span><span class="font-semibold">{{ $a->full_name }}</span> <span class="block break-all text-sm text-muted">{{ $a->user?->email ?? $a->email }}</span></span>
+                    <span class="flex gap-2">
+                        <span class="adm-badge bg-light ring-1 ring-inset ring-aubergine/30">{{ ucfirst($a->role) }}</span>
+                        @unless ($a->is_active)<span class="adm-badge bg-white text-ember ring-1 ring-inset ring-ember">Inactive</span>@endunless
+                        @if ($a->id === $currentAdmin?->id)<span class="adm-badge bg-saffron text-aubergine">You</span>@endif
+                    </span>
+                    @if ($currentAdmin?->role === 'owner' && $a->id !== $currentAdmin->id)
+                        <form method="POST" action="{{ route('admin.settings.admins.toggle', $a) }}" class="w-full sm:w-auto">
+                            @csrf @method('PATCH')
+                            <button type="submit" class="{{ $a->is_active ? 'btn-danger' : 'btn-secondary' }} btn-sm">{{ $a->is_active ? 'Switch off' : 'Switch on' }}<span class="sr-only"> {{ $a->email }}</span></button>
+                        </form>
+                    @endif
+                </li>
+            @endforeach
+        </ul>
+
+        @if ($currentAdmin?->role === 'owner')
+            <details>
+                <summary class="btn-secondary btn-sm cursor-pointer list-none [&::-webkit-details-marker]:hidden">Add an admin…</summary>
+                <form method="POST" action="{{ route('admin.settings.admins.store') }}" class="mt-4 grid gap-4 sm:grid-cols-2" data-once>
+                    @csrf
+                    <x-ui.field name="full_name" label="Name" required />
+                    <x-ui.field name="email" id="new-admin-email" label="Email" type="email" required autocomplete="off" />
+                    <x-ui.field name="password" id="new-admin-password" label="Password" type="password" required autocomplete="new-password" hint="At least 12 characters. Share it with them in person or by phone, never by email." />
+                    <x-ui.field name="password_confirmation" id="new-admin-password2" label="Password again" type="password" required autocomplete="new-password" />
+                    <x-ui.field name="role" label="Role" type="select" required :options="['manager' => 'Manager', 'owner' => 'Owner']" value="manager" />
+                    <div class="sm:col-span-2"><x-ui.button type="submit" size="sm">Create account</x-ui.button></div>
+                </form>
+            </details>
+        @endif
+    </section>
+
+    <form method="POST" action="{{ route('admin.settings.password') }}" class="adm-card max-w-2xl space-y-5" data-once aria-labelledby="password-title">
+        @csrf
+        <h2 id="password-title" class="adm-h2">Change your password</h2>
+        <p class="text-muted">At least 12 characters. Changing it signs you out on every other device.</p>
+        <x-ui.field name="current_password" label="Current password" type="password" required autocomplete="current-password" />
+        <x-ui.field name="password" id="my-password" label="New password" type="password" required autocomplete="new-password" />
+        <x-ui.field name="password_confirmation" id="my-password2" label="New password again" type="password" required autocomplete="new-password" />
+        <x-ui.button type="submit" data-busy-label="Saving…"><span data-label>Change password</span></x-ui.button>
+    </form>
+
+    <section class="adm-card" aria-labelledby="audit-title">
+        <h2 id="audit-title" class="adm-h2">Recent changes and downloads</h2>
+        <p class="mt-1 text-muted">Every change, sign-in and download made in admin, newest first.</p>
+        @if ($audit->isEmpty())
+            <p class="mt-4 text-muted">Nothing recorded yet.</p>
+        @else
+            <ol class="mt-4 divide-y divide-line">
+                @foreach ($audit as $log)
+                    <li class="py-3">
+                        <p class="text-sm text-muted"><time datetime="{{ $log->created_at->toIso8601String() }}">{{ \App\Support\Format::dateTime($log->created_at) }}</time> · {{ $log->admin_email ?? 'unknown' }}</p>
+                        <p>{{ $log->summary ?? $log->action }}</p>
+                    </li>
+                @endforeach
+            </ol>
+        @endif
+    </section>
 @endsection

@@ -83,6 +83,7 @@ const PAGES = [
 
 for (const width of [360, 390, 768, 1024, 1440]) {
     test(`no sideways scroll on any page at ${width}px`, async ({ page }) => {
+        test.setTimeout(240000); // about 45 page loads on the single-threaded dev server
         await page.setViewportSize({ width, height: 900 });
         const bad = [];
         for (const path of PAGES) {

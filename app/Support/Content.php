@@ -2,6 +2,7 @@
 
 namespace App\Support;
 
+use App\Models\AdminUser;
 use App\Models\Chef;
 use App\Models\GalleryItem;
 use App\Models\SampleMenu;
@@ -21,7 +22,7 @@ class Content
         $app = app();
 
         if ($app->environment('production')) {
-            return false;
+            return self::previewing();
         }
 
         if ($app->environment('local', 'testing') && $app->bound('request') && request()->query('as') === 'live') {
@@ -53,6 +54,47 @@ class Content
         ];
 
         return array_values(array_filter($links, fn ($l) => $l['show'] ?? true));
+    }
+
+    /**
+     * Admin preview: a signed-in, active admin opening a page with
+     * ?preview=1 sees drafts, marked as such. Nobody else ever does.
+     */
+    public static function previewing(): bool
+    {
+        $app = app();
+        if (! $app->bound('request') || request()->query('preview') !== '1') {
+            return false;
+        }
+
+        $request = request();
+        if (! $request->attributes->has('olami.preview')) {
+            $id = auth()->id();
+            $request->attributes->set('olami.preview',
+                $id !== null && AdminUser::where('user_id', $id)->where('is_active', true)->exists());
+        }
+
+        return (bool) $request->attributes->get('olami.preview');
+    }
+
+    /**
+     * Contact details for the public site. On the live site any value that
+     * is still a placeholder or an example (e.g. "[PLACEHOLDER]",
+     * "example.com", "000 0000") is left out, so it is never shown.
+     */
+    public static function contactInfo(): array
+    {
+        $info = (array) \App\Models\SiteSetting::getValue('contact_info', []);
+        if (self::drafts()) {
+            return $info;
+        }
+
+        return array_map(fn ($v) => is_string($v) && self::isPlaceholder($v) ? '' : $v, $info);
+    }
+
+    public static function isPlaceholder(string $value): bool
+    {
+        return (bool) preg_match('/placeholder|example\.(com|org|net)|\b0{3}\s?0{4}\b|x{3,}|lorem|\btbc\b|\btbd\b|to be confirmed/i', $value);
     }
 
     /** The privacy notice may be shown (approved, or drafts allowed). */

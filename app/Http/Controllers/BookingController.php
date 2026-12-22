@@ -181,7 +181,8 @@ class BookingController extends Controller
                 'days_per_week' => $only('days_per_week'),
                 'cuisine_preferences' => $draft['cuisine_preferences'] ?? '',
                 'dietary_requirements' => $draft['dietary_requirements'] ?? '',
-                'allergies' => $draft['allergies'] ?? null,
+                'has_allergies' => $draft['has_allergies'],
+                'allergies' => $only('allergies'),
                 'budget_band' => $draft['budget_band'] ?? null,
                 'special_requests' => $draft['special_requests'] ?? '',
                 'additional_info' => $draft['additional_info'] ?? '',
@@ -191,7 +192,7 @@ class BookingController extends Controller
                 'privacy_consented_at' => now(),
                 'submission_token' => $token !== '' ? $token : null,
                 'assigned_chef_id' => null,
-                'status' => 'pending',
+                'status' => 'new',
             ]);
         } catch (QueryException $e) {
             // Two presses at the same moment: the unique token lets only one in.
