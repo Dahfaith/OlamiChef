@@ -32,8 +32,8 @@
                         @if ($isCopy) aria-hidden="true" data-marquee-copy @endif
                     >
                         @foreach ($items as $item)
-                            <li class="flex items-center whitespace-nowrap font-display text-3xl sm:text-5xl">
-                                <span class="px-6 sm:px-10">{{ $item }}</span>
+                            <li class="flex items-center whitespace-nowrap font-display text-lg leading-tight sm:text-5xl">
+                                <span class="px-3 sm:px-10">{{ $item }}</span>
                                 <span aria-hidden="true" @class(['text-xl sm:text-2xl', 'text-saffron' => $isDark, 'text-ember' => ! $isDark])>&#10022;</span>
                             </li>
                         @endforeach
@@ -43,7 +43,7 @@
         </div>
 
         <div data-marquee-controls hidden @class([
-            'flex shrink-0 items-center border-l px-3 sm:px-6',
+            'flex shrink-0 items-center border-l px-2 sm:px-6',
             'border-line-on-dark' => $isDark,
             'border-line' => ! $isDark,
         ])>
@@ -52,7 +52,7 @@
                 data-marquee-toggle
                 aria-pressed="false"
                 @class([
-                    'inline-flex min-h-tap min-w-tap items-center justify-center rounded-full border-2 px-4 text-sm font-semibold transition-colors duration-250',
+                    'inline-flex min-h-tap min-w-tap items-center justify-center rounded-full border-2 px-3 text-sm font-semibold sm:px-4 transition-colors duration-250',
                     'border-light/60 text-light hover:border-light' => $isDark,
                     'border-aubergine text-aubergine' => ! $isDark,
                 ])

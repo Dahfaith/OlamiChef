@@ -1,17 +1,16 @@
 // The open mobile menu must fill the screen below the header, show every link
 // plus "Plan an evening", scroll when needed, hide the WhatsApp button and
-// close with Escape. Runs on the styleguide (local only) until Stage 2 moves
-// the public pages to the new layout.
+// close with Escape. Runs on the styleguide and the homepage in both states.
 import { test, expect } from '@playwright/test';
 
-const PAGE = process.env.MENU_PAGE || '/styleguide';
+const PAGES = process.env.MENU_PAGE ? [process.env.MENU_PAGE] : ['/styleguide', '/', '/?as=live'];
 const VIEWPORTS = [
     { width: 360, height: 640 },
     { width: 390, height: 844 },
 ];
 
-for (const viewport of VIEWPORTS) {
-    test.describe(`mobile menu at ${viewport.width}x${viewport.height}`, () => {
+for (const PAGE of PAGES) for (const viewport of VIEWPORTS) {
+    test.describe(`mobile menu on ${PAGE} at ${viewport.width}x${viewport.height}`, () => {
         test.use({ viewport });
 
         test('every link is visible and tappable', async ({ page }) => {
@@ -24,6 +23,7 @@ for (const viewport of VIEWPORTS) {
             await toggle.click();
             await expect(toggle).toHaveAttribute('aria-expanded', 'true');
             await expect(drawer).toBeVisible();
+            await page.waitForTimeout(400); // let the slide-in transition finish
 
             // Drawer runs from the bottom of the header to the bottom of the screen.
             const header = await page.locator('body > header').first().boundingBox();

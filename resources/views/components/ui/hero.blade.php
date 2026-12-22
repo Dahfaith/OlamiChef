@@ -18,7 +18,7 @@
     'intro' => null,
     'action' => null,
 ])
-<section {{ $attributes->class('tone-saffron relative overflow-hidden') }} aria-labelledby="{{ $id }}">
+<section data-hero {{ $attributes->class('tone-saffron relative overflow-hidden') }} aria-labelledby="{{ $id }}">
     <div class="container-page relative pt-12 lg:pb-16 lg:pt-14">
         <h1 id="{{ $id }}" class="relative z-10 text-display-xl">{{ $slot }}</h1>
 
@@ -32,13 +32,13 @@
         </div>
 
         @if ($photo)
-            <div data-hero-dish class="mt-10 lg:absolute lg:bottom-0 lg:right-gutter lg:mt-0 lg:w-[min(42vw,785px)]">
+            <div data-hero-dish class="mt-10 sm:ml-auto sm:max-w-[30rem] lg:absolute lg:bottom-0 lg:right-gutter lg:mt-0 lg:w-[min(42vw,785px)] lg:max-w-none">
                 <x-ui.arch-image
                     :photo="$photo"
                     shape="none"
                     ratio="natural"
                     eager
-                    sizes="(min-width: 1024px) min(42vw, 785px), 92vw"
+                    sizes="(min-width: 1024px) min(42vw, 785px), (min-width: 640px) 30rem, 92vw"
                     class="translate-y-[16%] drop-shadow-[0_28px_36px_rgb(42_21_38/0.28)] lg:translate-y-[14%]"
                 />
             </div>

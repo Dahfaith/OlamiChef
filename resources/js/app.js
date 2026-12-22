@@ -103,7 +103,28 @@ function initMenu() {
     window.matchMedia('(min-width: 1024px)').addEventListener('change', (e) => e.matches && setOpen(false));
 }
 
+/**
+ * WhatsApp button: round icon while the hero is on screen, full button once
+ * the hero has scrolled out of view.
+ */
+function initWhatsApp() {
+    const button = document.querySelector('body > [data-whatsapp][data-compact]');
+    const hero = document.querySelector('[data-hero]');
+    if (!button) return;
+    if (!hero || !('IntersectionObserver' in window)) {
+        button.dataset.compact = 'false';
+        return;
+    }
+    // The part of the hero behind the sticky header does not count as on screen.
+    const header = document.querySelector('body > header');
+    const top = header ? Math.round(header.getBoundingClientRect().height) : 0;
+    new IntersectionObserver(([entry]) => {
+        button.dataset.compact = entry.isIntersecting ? 'true' : 'false';
+    }, { rootMargin: `-${top}px 0px 0px 0px` }).observe(hero);
+}
+
 document.addEventListener('DOMContentLoaded', () => {
+    initWhatsApp();
     initFilters();
     initMarquees();
     initMenu();

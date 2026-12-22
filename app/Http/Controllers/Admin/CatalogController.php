@@ -232,7 +232,8 @@ class CatalogController extends Controller
         $homepage = SiteSetting::getValue('homepage_content');
         $contact = SiteSetting::getValue('contact_info');
         $testimonials = Testimonial::latest()->get();
-        return view('admin.content.index', compact('homepage', 'contact', 'testimonials'));
+        $homepageCopy = SiteSetting::getValue('homepage');
+        return view('admin.content.index', compact('homepage', 'homepageCopy', 'contact', 'testimonials'));
     }
 
     public function saveHomepage(Request $request)
@@ -253,6 +254,54 @@ class CatalogController extends Controller
         );
 
         return back()->with('success', 'Homepage content updated.');
+    }
+
+    /** Copy for the redesigned homepage (the "homepage" setting). */
+    public function saveHomepageCopy(Request $request)
+    {
+        $current = SiteSetting::getValue('homepage');
+        $panelCount = count($current['panels'] ?? []);
+        $stepCount = count($current['steps'] ?? []);
+
+        $data = $request->validate([
+            'hero_title' => ['required', 'string', 'max:120'],
+            'hero_intro' => ['required', 'string', 'max:240'],
+            'panels' => ['required', 'array', 'size:' . $panelCount],
+            'panels.*.title' => ['required', 'string', 'max:60'],
+            'panels.*.body' => ['required', 'string', 'max:240'],
+            'steps' => ['required', 'array', 'size:' . $stepCount],
+            'steps.*.title' => ['required', 'string', 'max:40'],
+            'steps.*.body' => ['required', 'string', 'max:200'],
+            'enquiry_title' => ['required', 'string', 'max:120'],
+            'story_title' => ['nullable', 'string', 'max:120'],
+            'story_body' => ['nullable', 'string', 'max:4000'],
+        ]);
+
+        // Which experience each panel links to is fixed; only the words change.
+        $panels = collect($current['panels'] ?? [])->values()->map(fn ($p, $i) => [
+            'service' => $p['service'] ?? null,
+            'title' => trim($data['panels'][$i]['title']),
+            'body' => trim($data['panels'][$i]['body']),
+        ])->all();
+        $steps = collect($data['steps'])->values()->map(fn ($s) => [
+            'title' => trim($s['title']),
+            'body' => trim($s['body']),
+        ])->all();
+
+        SiteSetting::updateOrCreate(['key' => 'homepage'], [
+            'is_public' => true,
+            'value' => array_merge($current, [
+                'hero_title' => trim($data['hero_title']),
+                'hero_intro' => trim($data['hero_intro']),
+                'panels' => $panels,
+                'steps' => $steps,
+                'enquiry_title' => trim($data['enquiry_title']),
+                'story_title' => trim((string) ($data['story_title'] ?? '')),
+                'story_body' => trim((string) ($data['story_body'] ?? '')),
+            ]),
+        ]);
+
+        return back()->with('success', 'New homepage copy saved.');
     }
 
     public function saveContact(Request $request)

@@ -216,6 +216,32 @@
         }
     }
 
+    /* Menu button icon: two lines become an X while the menu is open. */
+    .menu-icon > span {
+        transition: transform 250ms cubic-bezier(0.22, 1, 0.36, 1), top 250ms, bottom 250ms;
+    }
+    [aria-expanded='true'] > .menu-icon > span:first-child {
+        top: calc(50% - 1px);
+        transform: rotate(45deg);
+    }
+    [aria-expanded='true'] > .menu-icon > span:last-child {
+        bottom: calc(50% - 1px);
+        transform: rotate(-45deg);
+    }
+
+    /* WhatsApp button as a round icon while the hero is on screen. */
+    [data-whatsapp][data-compact='true'] {
+        padding-right: 0.5rem;
+    }
+    [data-whatsapp][data-compact='true'] [data-whatsapp-label] {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip: rect(0, 0, 0, 0);
+        white-space: nowrap;
+    }
+
     .filter-item {
         transition: opacity 250ms theme('transitionTimingFunction.soft'),
                     transform 250ms theme('transitionTimingFunction.soft');

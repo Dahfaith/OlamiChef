@@ -1,6 +1,7 @@
 @extends('layouts.site')
 
 @section('title', 'Design system | Olami Chef Collective')
+@section('has_hero', '1')
 
 @php
     use App\Support\Format;
@@ -22,12 +23,12 @@
 
     // Drafts: "Draft – confirm with Chef Olami". Shown locally and on preview only.
     $sampleDishes = [
-        ['name' => 'Durban-style prawn curry', 'region' => 'kwazulu-natal', 'photo' => null, 'description' => 'Draft – confirm with Chef Olami.'],
-        ['name' => 'Durban samoosas', 'region' => 'kwazulu-natal', 'photo' => 'samosas-green-chilli', 'description' => 'Draft – confirm with Chef Olami.'],
-        ['name' => 'Braai-glazed ribs', 'region' => null, 'photo' => 'grilled-ribs-board', 'description' => 'Draft – confirm with Chef Olami. Region to confirm.'],
-        ['name' => 'Braaied snoek, apricot glaze', 'region' => 'west-coast', 'photo' => null, 'description' => 'Draft – confirm with Chef Olami.'],
-        ['name' => 'Pinotage-braised short rib', 'region' => 'winelands', 'photo' => null, 'description' => 'Draft – confirm with Chef Olami.'],
-        ['name' => 'Slow-roasted Karoo lamb', 'region' => 'karoo', 'photo' => null, 'description' => 'Draft – confirm with Chef Olami.'],
+        ['name' => 'Durban-style prawn curry', 'region' => 'kwazulu-natal', 'photo' => null, 'description' => null],
+        ['name' => 'Durban samoosas', 'region' => 'kwazulu-natal', 'photo' => 'samosas-green-chilli', 'description' => null],
+        ['name' => 'Braai-glazed ribs', 'region' => null, 'photo' => 'grilled-ribs-board', 'description' => null],
+        ['name' => 'Braaied snoek, apricot glaze', 'region' => 'west-coast', 'photo' => null, 'description' => null],
+        ['name' => 'Pinotage-braised short rib', 'region' => 'winelands', 'photo' => null, 'description' => null],
+        ['name' => 'Slow-roasted Karoo lamb', 'region' => 'karoo', 'photo' => null, 'description' => null],
     ];
 @endphp
 
@@ -152,7 +153,7 @@
                 <x-ui.filter-pills label="Filter dishes by region" :options="$regions" />
             </div>
             <p data-filter-status class="sr-only" aria-live="polite"></p>
-            <ul data-filter-list tabindex="0" role="region" aria-label="Dishes, swipe or scroll sideways on phones" class="swipe-row mt-12 sm:grid sm:grid-cols-2 sm:gap-x-6 sm:gap-y-12 lg:grid-cols-3">
+            <ul data-filter-list tabindex="0" aria-label="Dishes, swipe or scroll sideways on phones" class="swipe-row mt-12 sm:grid sm:grid-cols-2 sm:gap-x-6 sm:gap-y-12 lg:grid-cols-3">
                 @foreach ($sampleDishes as $dish)
                     <x-ui.dish-card
                         :name="$dish['name']"

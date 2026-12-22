@@ -11,7 +11,8 @@
     'label' => 'Content to come',
 ])
 @php
-    $isProduction = app()->environment('production');
+    // No label wherever drafts are hidden (always in production).
+    $isProduction = ! \App\Support\Content::drafts();
 @endphp
 <div
     data-placeholder="{{ $label }}"

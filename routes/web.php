@@ -75,6 +75,7 @@ Route::prefix('admin')->name('admin.')->group(function () {
 
         Route::get('/content', [CatalogController::class, 'content'])->name('content.index');
         Route::post('/content/homepage', [CatalogController::class, 'saveHomepage'])->name('content.homepage');
+        Route::post('/content/homepage-copy', [CatalogController::class, 'saveHomepageCopy'])->name('content.homepage-copy');
         Route::post('/content/contact', [CatalogController::class, 'saveContact'])->name('content.contact');
         Route::post('/content/testimonials', [CatalogController::class, 'storeTestimonial'])->name('content.testimonials.store');
         Route::patch('/content/testimonials/{testimonial}/toggle', [CatalogController::class, 'toggleTestimonial'])->name('content.testimonials.toggle');

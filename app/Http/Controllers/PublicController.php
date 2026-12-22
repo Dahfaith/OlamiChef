@@ -3,35 +3,81 @@
 namespace App\Http\Controllers;
 
 use App\Models\Chef;
+use App\Models\Dish;
+use App\Models\Faq;
 use App\Models\ContactEnquiry;
 use App\Models\GalleryItem;
 use App\Models\Service;
 use App\Models\SiteSetting;
-use App\Models\Testimonial;
+use App\Support\Content;
 use Illuminate\Http\Request;
 
 class PublicController extends Controller
 {
     public function home()
     {
-        $homepage = SiteSetting::getValue('homepage_content');
+        $drafts = Content::drafts();
+        $copy = SiteSetting::getValue('homepage');
         $services = Service::where('is_published', true)->orderBy('display_order')->get();
-        $featuredChefs = Chef::where('is_published', true)
-            ->where('is_featured', true)
+        $bySlug = $services->keyBy('slug');
+
+        // Four experience panels. Tone and photo are fixed per position; a
+        // panel whose experience is unpublished or has no copy is left out.
+        $look = [
+            ['tone' => 'saffron', 'photo' => 'home-kitchen-cooking'],
+            ['tone' => 'aubergine', 'photo' => null],
+            ['tone' => 'blush', 'photo' => null],
+            ['tone' => 'ember', 'photo' => 'salmon-quinoa-bowl'],
+        ];
+        $panels = collect($copy['panels'] ?? [])
+            ->values()
+            ->map(fn ($p, $i) => $bySlug->has($p['service'] ?? '') && filled($p['title'] ?? null) && filled($p['body'] ?? null)
+                ? [...$p, ...($look[$i] ?? ['tone' => 'light', 'photo' => null])]
+                : null)
+            ->filter()
+            ->take(4)
+            ->values();
+
+        $dishes = Dish::forHomepage();
+        $regions = collect(config('olami.regions'))
+            ->only($dishes->pluck('region')->filter()->unique()->all());
+
+        $chefs = Chef::where('is_published', true)
+            ->orderByDesc('is_featured')
             ->orderBy('display_order')
+            ->take(4)
             ->get();
-        $featuredGallery = GalleryItem::where('is_published', true)
-            ->where('is_featured', true)
+
+        $story = [
+            'title' => trim((string) ($copy['story_title'] ?? '')),
+            'body' => trim((string) ($copy['story_body'] ?? '')),
+        ];
+        $hasStory = $story['body'] !== '';
+
+        $gallery = GalleryItem::where('is_published', true)
+            ->orderByDesc('is_featured')
             ->orderBy('display_order')
+            ->take(5)
             ->get();
-        $testimonials = Testimonial::where('is_approved', true)->latest()->get();
+
+        $faqs = Faq::visible()->orderBy('display_order')->orderBy('id')->get();
+
+        $steps = collect($copy['steps'] ?? [])
+            ->filter(fn ($s) => filled($s['title'] ?? null) && filled($s['body'] ?? null))
+            ->values();
+
+        $show = [
+            'dishes' => $dishes->isNotEmpty(),
+            'panels' => $panels->isNotEmpty(),
+            'story' => $hasStory || $chefs->isNotEmpty() || $drafts,
+            'steps' => $steps->isNotEmpty(),
+            'gallery' => $gallery->isNotEmpty() || $drafts,
+            'faqs' => $faqs->isNotEmpty(),
+        ];
 
         return view('home', compact(
-            'homepage',
-            'services',
-            'featuredChefs',
-            'featuredGallery',
-            'testimonials'
+            'drafts', 'copy', 'services', 'panels', 'dishes', 'regions',
+            'chefs', 'story', 'hasStory', 'gallery', 'faqs', 'steps', 'show'
         ));
     }
 
