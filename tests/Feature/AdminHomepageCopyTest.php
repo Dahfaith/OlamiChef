@@ -56,7 +56,7 @@ class AdminHomepageCopyTest extends TestCase
         $this->actingAs($this->admin())
             ->post(route('admin.content.homepage-copy'), $this->payload([
                 'hero_intro' => 'Edited hero line.',
-                'panels' => [1 => ['title' => 'Milestones']],
+                'panels' => [1 => ['title' => 'Milestones', 'body' => 'Edited panel body.']],
                 'story_title' => 'Meet Chef Olami',
                 'story_body' => "First paragraph.\n\nSecond paragraph.",
             ]))
@@ -69,7 +69,11 @@ class AdminHomepageCopyTest extends TestCase
         $this->app['env'] = 'production';
         $this->get('/')
             ->assertSee('Edited hero line.')
-            ->assertSee('Milestones')
+            // Panel names come from the experience, never from the copy form.
+            ->assertSee('Edited panel body.')
+            ->assertSee('Celebrations')
+            ->assertDontSee('Milestones')
+            ->assertSee(route('experiences.show', 'celebrations-and-special-occasions'))
             ->assertSee('Meet Chef Olami')
             ->assertSee('<p>Second paragraph.</p>', false)
             ->assertDontSee('[PLACEHOLDER]');

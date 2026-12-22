@@ -19,6 +19,7 @@ class Chef extends Model
         'is_featured',
         'is_published',
         'display_order',
+        'region',
     ];
 
     protected $casts = [
@@ -27,4 +28,19 @@ class Chef extends Model
         'is_featured' => 'boolean',
         'is_published' => 'boolean',
     ];
+
+    public function regionLabel(): ?string
+    {
+        return config('olami.regions')[$this->region] ?? null;
+    }
+
+    public function menus()
+    {
+        return $this->hasMany(SampleMenu::class);
+    }
+
+    public function galleryItems()
+    {
+        return $this->hasMany(GalleryItem::class);
+    }
 }

@@ -88,7 +88,7 @@ for (const width of [390, 1440]) {
         const controls = page.locator('[data-marquee-controls]').first();
         await expect(controls).toBeVisible();
         const c = await controls.boundingBox();
-        expect(c.x, 'controls start after the moving names').toBeGreaterThanOrEqual(viewport.x + viewport.width - 0.5);
+        expect(c.x + c.width, 'controls end before the moving names').toBeLessThanOrEqual(viewport.x + 0.5);
         const btn = await controls.locator('button').boundingBox();
         expect(btn.height).toBeGreaterThanOrEqual(44);
         expect(btn.width).toBeGreaterThanOrEqual(44);

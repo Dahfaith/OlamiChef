@@ -63,11 +63,11 @@
         <legend class="text-sm font-semibold mb-2">Experience panels</legend>
         @foreach (($hp['panels'] ?? []) as $i => $panel)
             <div class="rounded-xl bg-slate-50 p-4 space-y-2">
-                <label class="block"><span class="block text-xs uppercase text-slate-500 mb-1">Panel {{ $i + 1 }} title</span>
-                    <input type="text" name="panels[{{ $i }}][title]" value="{{ old('panels.'.$i.'.title', $panel['title'] ?? '') }}" required maxlength="60" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm"></label>
+                @php $svc = $services->firstWhere('slug', $panel['service'] ?? ''); @endphp
+                <p class="text-sm font-semibold">{{ $svc?->title ?? ($panel['service'] ?? '') }}</p>
                 <label class="block"><span class="block text-xs uppercase text-slate-500 mb-1">Panel {{ $i + 1 }} text</span>
                     <textarea name="panels[{{ $i }}][body]" rows="2" required maxlength="240" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm">{{ old('panels.'.$i.'.body', $panel['body'] ?? '') }}</textarea></label>
-                <p class="text-xs text-slate-500">Links to: {{ $panel['service'] ?? '' }}</p>
+                <p class="text-xs text-slate-500">The name comes from the experience (Services page).</p>
             </div>
         @endforeach
     </fieldset>

@@ -1,96 +1,91 @@
-@extends('layouts.app')
+{{--
+    Contact. Same form, fields and handling as before (contact.submit,
+    honeypot "website"); only the design is new. Contact details show only
+    when they are filled in admin.
+--}}
+@extends('layouts.site')
 
-@section('title', 'Contact | Olami Chef Collective')
+@php
+    $info = $contactInfo ?? [];
+    $email = trim((string) ($info['concierge_email'] ?? ''));
+    $phone = trim((string) ($info['concierge_phone'] ?? ''));
+    $subjects = [
+        'General Concierge Enquiry' => 'General enquiry',
+        'Private Dining Consultation' => 'Private dining consultation',
+        'Luxury Villa & Estate Partnership' => 'Villa and estate partnership',
+        'Chef Collective Application' => 'Joining the chef collective',
+        'Media & Press' => 'Media and press',
+    ];
+@endphp
+
+@section('title', 'Contact · Olami Chef Collective')
+@section('meta_description', 'Contact Olami Chef Collective for general enquiries, estate partnerships and culinary consultations.')
+@section('whatsapp_page', 'the contact page')
 
 @section('content')
-<section class="py-14 px-5 sm:px-8 bg-sandstone border-b border-hairline">
-    <div class="mx-auto max-w-6xl space-y-4">
-        <span class="text-xs font-semibold uppercase tracking-widest text-gold">Private Concierge</span>
-        <h1 class="text-4xl sm:text-5xl font-bold text-obsidian">Contact Olami</h1>
-        <p class="text-base text-muted max-w-3xl leading-relaxed">
-            For general enquiries, estate partnerships, or bespoke culinary consultations, reach our team below. Ready to submit an event date?
-            <a href="{{ route('book') }}" class="text-gold font-semibold underline">Submit a booking request</a>.
-        </p>
-    </div>
-</section>
+    <x-ui.page-header tone="saffron" title="Contact" size="lg">
+        <x-slot:intro>
+            For general enquiries, estate partnerships or culinary consultations, send us a message.
+            Planning an event? <a href="{{ route('book') }}" class="link">Send a booking request</a>.
+        </x-slot:intro>
+    </x-ui.page-header>
 
-<section class="py-14 px-5 sm:px-8 bg-white">
-    <div class="mx-auto max-w-6xl grid grid-cols-1 lg:grid-cols-12 gap-10">
-        <div class="lg:col-span-5 space-y-6">
-            <div class="rounded-2xl border border-hairline bg-sandstone p-8 space-y-5">
-                <h2 class="text-2xl font-bold text-obsidian">Direct Concierge</h2>
-                <div class="space-y-3 text-sm text-obsidian/80">
-                    <p><strong>Location:</strong> {{ $contactInfo['location'] ?? 'South Africa' }}</p>
-                    <p><strong>Hours:</strong> {{ $contactInfo['operating_hours'] ?? 'By Private Appointment' }}</p>
-                    @if(!empty($contactInfo['concierge_email']))
-                        <p><strong>Email:</strong> <a href="mailto:{{ $contactInfo['concierge_email'] }}" class="text-gold">{{ $contactInfo['concierge_email'] }}</a></p>
+    <x-ui.section tone="light" labelledby="contact-form-title">
+        <div class="grid gap-16 lg:grid-cols-[minmax(0,7fr)_minmax(0,4fr)] lg:gap-24">
+            <div>
+                @if (session('contact_success'))
+                    <div role="status" class="tone-blush p-8 sm:p-12">
+                        <h2 id="contact-form-title" class="text-display-md">Thank you</h2>
+                        <p class="mt-6 text-lead">Your message has reached us, and we’ll reply soon.</p>
+                        <a href="{{ route('home') }}" class="link mt-8 inline-flex min-h-tap items-center">Back to the homepage</a>
+                    </div>
+                @else
+                    <h2 id="contact-form-title" class="text-display-md">Send a message</h2>
+                    @if ($errors->any())
+                        <div role="alert" class="mt-8 border-l-4 border-ember bg-white p-5">
+                            <p class="font-semibold">Please check the form.</p>
+                            <p class="mt-1">{{ $errors->first() }}</p>
+                        </div>
                     @endif
-                    @if(!empty($contactInfo['concierge_phone']))
-                        <p><strong>Phone:</strong> <a href="tel:{{ $contactInfo['concierge_phone'] }}" class="text-gold">{{ $contactInfo['concierge_phone'] }}</a></p>
-                    @endif
-                </div>
+                    <form method="POST" action="{{ route('contact.submit') }}" class="mt-10 space-y-6" novalidate>
+                        @csrf
+                        <div class="hidden" aria-hidden="true">
+                            <label>Website <input type="text" name="website" tabindex="-1" autocomplete="off"></label>
+                        </div>
+                        <div class="grid gap-6 sm:grid-cols-2">
+                            <x-ui.field name="full_name" label="Full name" required autocomplete="name" />
+                            <x-ui.field name="email" label="Email" type="email" required autocomplete="email" />
+                        </div>
+                        <div class="grid gap-6 sm:grid-cols-2">
+                            <x-ui.field name="phone" label="Phone" type="tel" autocomplete="tel" placeholder="+27 ..." />
+                            <x-ui.field name="subject" label="What is it about?" type="select" required :options="$subjects" value="General Concierge Enquiry" />
+                        </div>
+                        <x-ui.field name="message" label="Message" type="textarea" required hint="At least 10 characters." />
+                        <x-ui.consent-note />
+                        <x-ui.button type="submit">Send message</x-ui.button>
+                    </form>
+                @endif
             </div>
-        </div>
 
-        <div class="lg:col-span-7 rounded-2xl border border-hairline bg-white p-8 shadow-sm">
-            @if(session('contact_success'))
-                <div class="rounded-2xl bg-emerald-50 border border-emerald-200 p-8 text-center space-y-3">
-                    <h3 class="text-2xl font-bold text-emerald-900">Enquiry Received</h3>
-                    <p class="text-sm text-emerald-800">Thank you for contacting Olami Chef Collective. Our concierge team will review your message and respond promptly.</p>
-                </div>
-            @else
-                <h2 class="text-2xl font-bold text-obsidian mb-6">Send a Private Message</h2>
-                <form method="POST" action="{{ route('contact.submit') }}" class="space-y-5">
-                    @csrf
-                    <div class="hidden" aria-hidden="true">
-                        <input type="text" name="website" tabindex="-1" autocomplete="off">
-                    </div>
-
-                    @if($errors->any())
-                        <div class="p-4 rounded-xl bg-rose-50 border border-rose-200 text-sm text-rose-800">
-                            {{ $errors->first() }}
-                        </div>
-                    @endif
-
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
-                        <div>
-                            <label class="block text-xs font-semibold uppercase tracking-wider text-muted mb-1.5">Full Name *</label>
-                            <input type="text" name="full_name" required value="{{ old('full_name') }}" class="w-full rounded-xl border border-hairline px-4 py-3 text-sm focus:outline-none focus:border-gold">
-                        </div>
-                        <div>
-                            <label class="block text-xs font-semibold uppercase tracking-wider text-muted mb-1.5">Email Address *</label>
-                            <input type="email" name="email" required value="{{ old('email') }}" class="w-full rounded-xl border border-hairline px-4 py-3 text-sm focus:outline-none focus:border-gold">
-                        </div>
-                    </div>
-
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
-                        <div>
-                            <label class="block text-xs font-semibold uppercase tracking-wider text-muted mb-1.5">Phone Number</label>
-                            <input type="tel" name="phone" value="{{ old('phone') }}" placeholder="+27 ..." class="w-full rounded-xl border border-hairline px-4 py-3 text-sm focus:outline-none focus:border-gold">
-                        </div>
-                        <div>
-                            <label class="block text-xs font-semibold uppercase tracking-wider text-muted mb-1.5">Enquiry Type *</label>
-                            <select name="subject" class="w-full rounded-xl border border-hairline px-4 py-3 text-sm focus:outline-none focus:border-gold">
-                                <option>General Concierge Enquiry</option>
-                                <option>Private Dining Consultation</option>
-                                <option>Luxury Villa &amp; Estate Partnership</option>
-                                <option>Chef Collective Application</option>
-                                <option>Media &amp; Press</option>
-                            </select>
-                        </div>
-                    </div>
-
-                    <div>
-                        <label class="block text-xs font-semibold uppercase tracking-wider text-muted mb-1.5">Message *</label>
-                        <textarea name="message" rows="5" required class="w-full rounded-xl border border-hairline px-4 py-3 text-sm focus:outline-none focus:border-gold">{{ old('message') }}</textarea>
-                    </div>
-
-                    <button type="submit" class="px-8 py-3.5 rounded-full bg-gold text-white text-sm font-semibold hover:bg-gold-light transition-colors">
-                        Send Enquiry
-                    </button>
-                </form>
+            @if ($email || $phone || filled($info['location'] ?? null) || filled($info['operating_hours'] ?? null))
+                <aside aria-labelledby="contact-details-title" class="tone-aubergine self-start p-8 sm:p-10">
+                    <h2 id="contact-details-title" class="font-display text-display-sm">Get in touch</h2>
+                    <dl class="mt-8 space-y-6">
+                        @if (filled($info['location'] ?? null))
+                            <div><dt class="text-sm text-muted-on-dark">Where</dt><dd class="mt-1 text-lead">{{ $info['location'] }}</dd></div>
+                        @endif
+                        @if (filled($info['operating_hours'] ?? null))
+                            <div><dt class="text-sm text-muted-on-dark">Hours</dt><dd class="mt-1 text-lead">{{ $info['operating_hours'] }}</dd></div>
+                        @endif
+                        @if ($email)
+                            <div><dt class="text-sm text-muted-on-dark">Email</dt><dd><a href="mailto:{{ $email }}" class="inline-flex min-h-tap items-center text-lead underline underline-offset-4 hover:text-saffron">{{ $email }}</a></dd></div>
+                        @endif
+                        @if ($phone)
+                            <div><dt class="text-sm text-muted-on-dark">Phone</dt><dd><a href="tel:{{ preg_replace('/[^\d+]/', '', $phone) }}" class="inline-flex min-h-tap items-center text-lead underline underline-offset-4 hover:text-saffron">{{ $phone }}</a></dd></div>
+                        @endif
+                    </dl>
+                </aside>
             @endif
         </div>
-    </div>
-</section>
+    </x-ui.section>
 @endsection

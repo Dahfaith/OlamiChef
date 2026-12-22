@@ -167,7 +167,8 @@
         @apply inline-flex min-h-tap items-center rounded-full border-2 border-aubergine px-5 text-sm font-semibold
                transition-colors duration-250 ease-soft hover:bg-aubergine/10;
     }
-    .pill[aria-pressed='true'] {
+    .pill[aria-pressed='true'],
+    .pill[aria-current='page'] {
         @apply bg-aubergine text-light hover:bg-aubergine;
     }
 

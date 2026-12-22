@@ -7,6 +7,7 @@ use App\Models\Dish;
 use App\Models\Faq;
 use App\Models\ContactEnquiry;
 use App\Models\GalleryItem;
+use App\Models\SampleMenu;
 use App\Models\Service;
 use App\Models\SiteSetting;
 use App\Support\Content;
@@ -31,8 +32,9 @@ class PublicController extends Controller
         ];
         $panels = collect($copy['panels'] ?? [])
             ->values()
-            ->map(fn ($p, $i) => $bySlug->has($p['service'] ?? '') && filled($p['title'] ?? null) && filled($p['body'] ?? null)
-                ? [...$p, ...($look[$i] ?? ['tone' => 'light', 'photo' => null])]
+            // One name per experience: the panel title is the experience's name.
+            ->map(fn ($p, $i) => $bySlug->has($p['service'] ?? '') && filled($p['body'] ?? null)
+                ? [...$p, 'title' => $bySlug[$p['service']]->title, ...($look[$i] ?? ['tone' => 'light', 'photo' => null])]
                 : null)
             ->filter()
             ->take(4)
@@ -83,18 +85,45 @@ class PublicController extends Controller
 
     public function about()
     {
-        return view('about');
+        $legacy = SiteSetting::getValue('homepage_content');
+        $copy = SiteSetting::getValue('homepage');
+        $steps = collect($copy['steps'] ?? [])->filter(fn ($s) => filled($s['title'] ?? null) && filled($s['body'] ?? null))->values();
+        $chefCount = Chef::where('is_published', true)->count();
+
+        return view('about', [
+            'statement' => trim((string) ($legacy['intro_body'] ?? '')),
+            'story' => ['title' => trim((string) ($copy['story_title'] ?? '')), 'body' => trim((string) ($copy['story_body'] ?? ''))],
+            'steps' => $steps,
+            'chefCount' => $chefCount,
+            'drafts' => Content::drafts(),
+        ]);
     }
 
     public function experiences()
     {
         $services = Service::where('is_published', true)->orderBy('display_order')->get();
-        return view('experiences', compact('services'));
+
+        return view('experiences.index', compact('services'));
+    }
+
+    public function experienceShow(string $slug)
+    {
+        $service = Service::where('slug', $slug)->where('is_published', true)->firstOrFail();
+        $others = Service::where('is_published', true)->where('id', '!=', $service->id)->orderBy('display_order')->get();
+        // Three related experiences: the ones that follow this one in the list.
+        $position = Service::where('is_published', true)->orderBy('display_order')->pluck('id')->search($service->id);
+        $related = $others->slice($position)->concat($others->take($position))->take(3)->values();
+
+        $copy = SiteSetting::getValue('homepage');
+        $steps = collect($copy['steps'] ?? [])->filter(fn ($s) => filled($s['title'] ?? null) && filled($s['body'] ?? null))->values();
+        $menus = SampleMenu::visible()->where('service_id', $service->id)->orderBy('display_order')->take(2)->get();
+
+        return view('experiences.show', compact('service', 'related', 'steps', 'menus'));
     }
 
     public function chefs(Request $request)
     {
-        $allChefs = Chef::where('is_published', true)->orderBy('display_order')->get();
+        $allChefs = Chef::where('is_published', true)->orderByDesc('is_featured')->orderBy('display_order')->get();
         $cuisines = $allChefs
             ->flatMap(fn ($c) => $c->cuisine_expertise ?? [])
             ->unique()
@@ -104,30 +133,57 @@ class PublicController extends Controller
         $selectedCuisine = $request->query('cuisine', 'All');
         $chefs = $selectedCuisine === 'All'
             ? $allChefs
-            : $allChefs->filter(fn ($c) => in_array($selectedCuisine, $c->cuisine_expertise ?? []));
+            : $allChefs->filter(fn ($c) => in_array($selectedCuisine, $c->cuisine_expertise ?? []))->values();
 
-        return view('chefs.index', compact('chefs', 'cuisines', 'selectedCuisine'));
+        return view('chefs.index', [
+            'chefs' => $chefs,
+            'cuisines' => $cuisines,
+            'selectedCuisine' => $selectedCuisine,
+            'hasChefs' => $allChefs->isNotEmpty(),
+            'drafts' => Content::drafts(),
+        ]);
     }
 
     public function chefShow(string $slug)
     {
         $chef = Chef::where('slug', $slug)->where('is_published', true)->firstOrFail();
-        return view('chefs.show', compact('chef'));
+        $menus = SampleMenu::visible()->where('chef_id', $chef->id)->orderBy('display_order')->get();
+        $photos = $chef->galleryItems()->where('is_published', true)->orderBy('display_order')->take(6)->get();
+
+        return view('chefs.show', compact('chef', 'menus', 'photos'));
+    }
+
+    public function menus()
+    {
+        $menus = SampleMenu::visible()->with(['service', 'chef'])->orderBy('display_order')->get();
+
+        return view('menus.index', ['menus' => $menus, 'drafts' => Content::drafts()]);
     }
 
     public function gallery(Request $request)
     {
         $selectedCategory = $request->query('category', 'all');
-        $query = GalleryItem::where('is_published', true)->orderBy('display_order');
+        $published = GalleryItem::where('is_published', true)->orderBy('display_order')->get();
+        $items = $selectedCategory === 'all'
+            ? $published
+            : $published->where('category', $selectedCategory)->values();
+        // Only categories that have photos get a filter.
+        $categories = collect(GalleryItem::CATEGORIES)->only($published->pluck('category')->unique()->all());
 
-        if ($selectedCategory !== 'all') {
-            $query->where('category', $selectedCategory);
-        }
+        return view('gallery', [
+            'items' => $items,
+            'categories' => $categories,
+            'selectedCategory' => $selectedCategory,
+            'hasPhotos' => $published->isNotEmpty(),
+            'drafts' => Content::drafts(),
+        ]);
+    }
 
-        $items = $query->get();
-        $categories = GalleryItem::CATEGORIES;
+    public function privacy()
+    {
+        abort_unless(Content::privacyVisible(), 404);
 
-        return view('gallery', compact('items', 'categories', 'selectedCategory'));
+        return view('privacy', ['contact' => SiteSetting::getValue('contact_info')]);
     }
 
     public function contact()
@@ -183,15 +239,24 @@ class PublicController extends Controller
 
     public function sitemap()
     {
-        $urls = [
-            url('/'),
-            url('/about'),
-            url('/experiences'),
-            url('/chefs'),
-            url('/gallery'),
-            url('/book'),
-            url('/contact'),
-        ];
+        // Empty pages (no published chefs, menus or photos) are left out.
+        $urls = collect([route('home'), route('experiences')])
+            ->concat(Service::where('is_published', true)->orderBy('display_order')->pluck('slug')->map(fn ($s) => route('experiences.show', $s)));
+
+        $chefs = Chef::where('is_published', true)->orderBy('display_order')->pluck('slug');
+        if ($chefs->isNotEmpty()) {
+            $urls = $urls->push(route('chefs.index'))->concat($chefs->map(fn ($s) => route('chefs.show', $s)));
+        }
+        if (SampleMenu::where('status', 'approved')->exists()) {
+            $urls->push(route('menus.index'));
+        }
+        if (GalleryItem::where('is_published', true)->exists()) {
+            $urls->push(route('gallery'));
+        }
+        $urls->push(route('about'), route('contact'), route('book'));
+        if (config('olami.privacy_approved')) {
+            $urls->push(route('privacy'));
+        }
 
         $xml = '<?xml version="1.0" encoding="UTF-8"?>';
         $xml .= '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">';

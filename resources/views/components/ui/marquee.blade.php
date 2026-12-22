@@ -1,7 +1,8 @@
 {{--
     Slow moving strip of names (e.g. dishes). Pauses on hover, on focus and
     with its pause button; stands still for prefers-reduced-motion.
-    The pause button has its own column, so it never covers the names.
+    The pause button has its own column at the left end, so it never covers
+    the names, and the floating WhatsApp button (bottom right) never covers it.
     Renders nothing when there are no items.
     <x-ui.marquee :items="['Snoek with apricot glaze', 'Karoo lamb']" label="Dishes we cook" />
 --}}
@@ -24,6 +25,26 @@
     >
         <h2 class="sr-only">{{ $label }}</h2>
 
+        <div data-marquee-controls hidden @class([
+            'flex shrink-0 items-center order-first border-r px-2 sm:px-6',
+            'border-line-on-dark' => $isDark,
+            'border-line' => ! $isDark,
+        ])>
+            <button
+                type="button"
+                data-marquee-toggle
+                aria-pressed="false"
+                @class([
+                    'inline-flex min-h-tap min-w-tap items-center justify-center rounded-full border-2 px-3 text-sm font-semibold sm:px-4 transition-colors duration-250',
+                    'border-light/60 text-light hover:border-light' => $isDark,
+                    'border-aubergine text-aubergine' => ! $isDark,
+                ])
+            >
+                <span data-label>Pause</span><span class="sr-only"> moving list</span>
+            </button>
+        </div>
+
+
         <div data-marquee-viewport class="min-w-0 flex-1 overflow-hidden py-6 sm:py-8">
             <div class="marquee-track">
                 @foreach ([false, true] as $isCopy)
@@ -42,23 +63,5 @@
             </div>
         </div>
 
-        <div data-marquee-controls hidden @class([
-            'flex shrink-0 items-center border-l px-2 sm:px-6',
-            'border-line-on-dark' => $isDark,
-            'border-line' => ! $isDark,
-        ])>
-            <button
-                type="button"
-                data-marquee-toggle
-                aria-pressed="false"
-                @class([
-                    'inline-flex min-h-tap min-w-tap items-center justify-center rounded-full border-2 px-3 text-sm font-semibold sm:px-4 transition-colors duration-250',
-                    'border-light/60 text-light hover:border-light' => $isDark,
-                    'border-aubergine text-aubergine' => ! $isDark,
-                ])
-            >
-                <span data-label>Pause</span><span class="sr-only"> moving list</span>
-            </button>
-        </div>
     </div>
 @endif

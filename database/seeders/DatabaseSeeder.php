@@ -43,7 +43,7 @@ class DatabaseSeeder extends Seeder
         $services = [
             [
                 'slug' => 'private-dining',
-                'title' => 'Private Dining',
+                'title' => 'Private dining',
                 'subtitle' => 'Intimate Multi-Course Culinary Experiences',
                 'description' => 'Transform your private residence or selected venue into an intimate fine-dining sanctuary. Our chefs curate bespoke multi-course tasting menus tailored to your palate, provenance preferences, and occasion.',
                 'highlights' => ['Bespoke tasting menu consultation', 'Premium seasonal South African sourcing', 'Full kitchen preparation and discreet table service', 'Immaculate post-service kitchen restoration'],
@@ -51,7 +51,7 @@ class DatabaseSeeder extends Seeder
             ],
             [
                 'slug' => 'luxury-villa-stays',
-                'title' => 'Luxury Villa Stays',
+                'title' => 'Villa residencies',
                 'subtitle' => 'Dedicated Culinary Residency Throughout Your Stay',
                 'description' => 'Elevate your Cape Town, Winelands, Safari, or coastal villa residency with dedicated daily culinary care—from effortless artisan breakfasts and poolside lunches to candlelit evening dinners.',
                 'highlights' => ['Full-stay or selected-day chef residency', 'Customised provisioning and pantry curation', 'Flexible dining schedules around your itinerary', 'Seamless accommodation for all dietary preferences'],
@@ -59,7 +59,7 @@ class DatabaseSeeder extends Seeder
             ],
             [
                 'slug' => 'private-chef-services',
-                'title' => 'Private Chef Services',
+                'title' => 'Private chef placement',
                 'subtitle' => 'Discreet Personal Culinary Staffing',
                 'description' => 'Whether for an executive household, visiting dignitaries, or ongoing personal wellness dining, Olami places rigorously vetted private chefs who integrate seamlessly into your lifestyle.',
                 'highlights' => ['Short-term and ongoing private placements', 'Tailored nutritional and dietary programming', 'Strict confidentiality and household professionalism', 'Direct oversight by the Olami Collective'],
@@ -67,7 +67,7 @@ class DatabaseSeeder extends Seeder
             ],
             [
                 'slug' => 'celebrations-and-special-occasions',
-                'title' => 'Celebrations and Special Occasions',
+                'title' => 'Celebrations',
                 'subtitle' => 'Milestone Dinners, Anniversaries & Intimate Gatherings',
                 'description' => 'Mark life\'s defining moments with a culinary experience crafted exclusively for your guests—from milestone birthdays and engagements to intimate family reunions.',
                 'highlights' => ['Custom celebratory menu design', 'Curated wine and beverage pairing recommendations', 'Coordinated plating and table presentation', 'Dedicated culinary team scaled to your guest list'],
@@ -75,7 +75,7 @@ class DatabaseSeeder extends Seeder
             ],
             [
                 'slug' => 'corporate-and-private-events',
-                'title' => 'Corporate and Private Events',
+                'title' => 'Corporate and private events',
                 'subtitle' => 'Executive Hospitality & Brand Gatherings',
                 'description' => 'Host board dinners, private client evenings, and diplomatic receptions with understated luxury. Our culinary teams deliver restaurant-calibre execution in private boardrooms, galleries, and estates.',
                 'highlights' => ['Executive boardroom and estate dining', 'Refined canapé receptions or plated dinners', 'Synchronised pacing for speeches and programmes', 'Discreet, uniformed culinary presentation'],
@@ -83,7 +83,7 @@ class DatabaseSeeder extends Seeder
             ],
             [
                 'slug' => 'holiday-culinary-experiences',
-                'title' => 'Holiday Culinary Experiences',
+                'title' => 'Holiday culinary experiences',
                 'subtitle' => 'Festive Season & Destination Dining',
                 'description' => 'Savour the festive season, long weekends, and destination retreats without stepping into the kitchen. Our chefs craft memorable seasonal feasts rooted in South African hospitality.',
                 'highlights' => ['Festive feasts and seasonal tasting menus', 'Outdoor fire-craft, harvest tables, and coastal dining', 'Effortless hosting for extended family stays', 'Advance provisioning for peak holiday periods'],
@@ -91,7 +91,7 @@ class DatabaseSeeder extends Seeder
             ],
             [
                 'slug' => 'bespoke-catering',
-                'title' => 'Bespoke Catering',
+                'title' => 'Bespoke catering',
                 'subtitle' => 'Elevated Gastronomy Beyond Standard Catering',
                 'description' => 'Far removed from generic catering, our bespoke service brings artisanal, chef-led gastronomy to private launches, gallery openings, and boutique estate gatherings.',
                 'highlights' => ['100% custom-written menus per event', 'Seasonal, ethically sourced regional ingredients', 'Artisanal food styling and refined serviceware', 'Precision logistics from prep to service'],
@@ -99,7 +99,7 @@ class DatabaseSeeder extends Seeder
             ],
             [
                 'slug' => 'culinary-teams-for-larger-events',
-                'title' => 'Culinary Teams for Larger Events',
+                'title' => 'Culinary teams for larger events',
                 'subtitle' => 'Coordinated Brigades for Estate & Milestone Productions',
                 'description' => 'For weddings, multi-day retreats, and large-scale luxury productions, Olami deploys cohesive brigades of executive chefs, sous chefs, and pastry specialists operating as one.',
                 'highlights' => ['Executive Chef-led brigade coordination', 'Multi-station or plated banquet execution', 'Seamless collaboration with event planners and venues', 'Consistent luxury standards at scale'],
@@ -108,9 +108,12 @@ class DatabaseSeeder extends Seeder
         ];
 
         foreach ($services as $svc) {
-            Service::updateOrCreate(
+            Service::firstOrCreate(
                 ['slug' => $svc['slug']],
-                array_merge($svc, ['is_published' => true])
+                array_merge($svc, [
+                    'is_published' => true,
+                    'suits' => \App\Support\ExperienceCopy::SUITS[$svc['slug']] ?? null,
+                ])
             );
         }
 

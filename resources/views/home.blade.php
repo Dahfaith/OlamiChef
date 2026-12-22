@@ -95,13 +95,13 @@
                 <x-ui.heading id="experiences-title">Experiences</x-ui.heading>
                 <a href="{{ route('experiences') }}" class="link inline-flex min-h-tap items-center self-start sm:self-auto">View all experiences</a>
             </div>
-            <div class="mt-12 grid grid-cols-1 md:grid-cols-2">
+            <div class="mt-12 grid grid-cols-1 xl:grid-cols-2">
                 @foreach ($panels as $panel)
                     <x-ui.panel
                         :tone="$panel['tone']"
                         :title="$panel['title']"
                         :photo="$panel['photo']"
-                        :href="route('experiences') . '#' . $panel['service']"
+                        :href="route('experiences.show', $panel['service'])"
                         :cta="'See ' . \Illuminate\Support\Str::lower($panel['title'])"
                     >{{ $panel['body'] }}</x-ui.panel>
                 @endforeach

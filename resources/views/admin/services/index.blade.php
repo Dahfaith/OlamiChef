@@ -28,6 +28,14 @@
                 <input type="text" name="title" value="{{ $service->title }}" required class="rounded-xl border border-slate-300 px-3 py-2 text-sm font-semibold">
                 <input type="text" name="subtitle" value="{{ $service->subtitle }}" class="rounded-xl border border-slate-300 px-3 py-2 text-sm">
                 <textarea name="description" rows="2" required class="sm:col-span-2 rounded-xl border border-slate-300 px-3 py-2 text-sm">{{ $service->description }}</textarea>
+                <label class="sm:col-span-2 block">
+                    <span class="block text-xs uppercase text-slate-500 mb-1">Who it suits</span>
+                    <textarea name="suits" rows="2" maxlength="400" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm">{{ $service->suits }}</textarea>
+                </label>
+                <label class="sm:col-span-2 inline-flex items-center gap-2 text-xs font-semibold">
+                    <input type="checkbox" name="suits_approved" value="1" {{ $service->suits_approved ? 'checked' : '' }}>
+                    "Who it suits" is approved for the live site{{ $service->suitsIsDraft() ? ' (currently a draft: hidden on the live site)' : '' }}
+                </label>
             </div>
             <div class="flex flex-wrap items-center justify-between gap-4">
                 <div class="flex items-center gap-4 text-xs">

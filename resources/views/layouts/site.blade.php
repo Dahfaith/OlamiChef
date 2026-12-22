@@ -1,6 +1,5 @@
 {{--
-    New base layout for the redesign. Pages move onto it one by one;
-    layouts.app (Tailwind CDN) stays until every page has moved.
+    Base layout for every public page.
 --}}
 @php
     $contactInfo = \App\Models\SiteSetting::getValue('contact_info', []);

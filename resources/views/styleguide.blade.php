@@ -137,7 +137,7 @@
     {{-- Panels --}}
     <x-ui.section tone="light" labelledby="sg-panels">
         <x-ui.heading id="sg-panels" size="md">Colour panels</x-ui.heading>
-        <div class="mt-12 grid grid-cols-1 md:grid-cols-2">
+        <div class="mt-12 grid grid-cols-1 xl:grid-cols-2">
             <x-ui.panel tone="saffron" title="Private dining" href="#" cta="See private dining" photo="home-kitchen-cooking">[PLACEHOLDER] Two short sentences about this experience, written with Chef Olami. About this long, so the layout can be judged with real copy.</x-ui.panel>
             <x-ui.panel tone="aubergine" title="Celebrations" href="#" cta="See celebrations">[PLACEHOLDER] Two short sentences about this experience, written with Chef Olami. About this long, so the layout can be judged with real copy.</x-ui.panel>
             <x-ui.panel tone="blush" title="Villa residencies" href="#" cta="See villa stays">[PLACEHOLDER] Two short sentences about this experience, written with Chef Olami. About this long, so the layout can be judged with real copy.</x-ui.panel>

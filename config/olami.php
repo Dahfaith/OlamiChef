@@ -15,4 +15,15 @@ return [
         'karoo' => 'Karoo',
         'kwazulu-natal' => 'KwaZulu-Natal',
     ],
+
+    // Library photos (config/photos.php) for experiences without an uploaded
+    // photo. Stock photos: never presented as Olami chefs, clients or events.
+    'experience_photos' => [
+        'private-dining' => 'home-kitchen-cooking',
+        'private-chef-services' => 'salmon-quinoa-bowl',
+    ],
+
+    // POPIA privacy notice: a draft until legal review. While false it shows
+    // locally and on preview only, and the pre-launch check fails.
+    'privacy_approved' => false,
 ];

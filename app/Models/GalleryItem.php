@@ -26,6 +26,7 @@ class GalleryItem extends Model
         'is_featured',
         'is_published',
         'display_order',
+        'chef_id',
     ];
 
     protected $casts = [

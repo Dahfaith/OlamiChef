@@ -167,6 +167,7 @@ class CatalogController extends Controller
             'title' => ['required', 'string', 'max:150'],
             'subtitle' => ['nullable', 'string', 'max:200'],
             'description' => ['required', 'string', 'max:3000'],
+            'suits' => ['nullable', 'string', 'max:400'],
             'image' => ['nullable', 'image', 'max:8192'],
         ]);
 
@@ -174,6 +175,8 @@ class CatalogController extends Controller
             'title' => $validated['title'],
             'subtitle' => $validated['subtitle'] ?? '',
             'description' => $validated['description'],
+            'suits' => filled($validated['suits'] ?? null) ? trim($validated['suits']) : null,
+            'suits_approved' => $request->boolean('suits_approved'),
             'is_published' => $request->boolean('is_published'),
         ];
 
@@ -233,7 +236,8 @@ class CatalogController extends Controller
         $contact = SiteSetting::getValue('contact_info');
         $testimonials = Testimonial::latest()->get();
         $homepageCopy = SiteSetting::getValue('homepage');
-        return view('admin.content.index', compact('homepage', 'homepageCopy', 'contact', 'testimonials'));
+        $services = Service::orderBy('display_order')->get();
+        return view('admin.content.index', compact('homepage', 'homepageCopy', 'services', 'contact', 'testimonials'));
     }
 
     public function saveHomepage(Request $request)
@@ -267,7 +271,6 @@ class CatalogController extends Controller
             'hero_title' => ['required', 'string', 'max:120'],
             'hero_intro' => ['required', 'string', 'max:240'],
             'panels' => ['required', 'array', 'size:' . $panelCount],
-            'panels.*.title' => ['required', 'string', 'max:60'],
             'panels.*.body' => ['required', 'string', 'max:240'],
             'steps' => ['required', 'array', 'size:' . $stepCount],
             'steps.*.title' => ['required', 'string', 'max:40'],
@@ -277,10 +280,11 @@ class CatalogController extends Controller
             'story_body' => ['nullable', 'string', 'max:4000'],
         ]);
 
-        // Which experience each panel links to is fixed; only the words change.
+        // Which experience each panel links to is fixed; only the text changes.
+        // Its title is the experience name (edited under Services).
         $panels = collect($current['panels'] ?? [])->values()->map(fn ($p, $i) => [
             'service' => $p['service'] ?? null,
-            'title' => trim($data['panels'][$i]['title']),
+            'title' => $p['title'] ?? null, // display only uses the experience name
             'body' => trim($data['panels'][$i]['body']),
         ])->all();
         $steps = collect($data['steps'])->values()->map(fn ($s) => [

@@ -19,7 +19,6 @@
             <a href="{{ route('home') }}" class="inline-flex min-h-tap items-center">
                 <x-ui.logo on-dark class="h-11 w-auto" />
             </a>
-            <x-ui.button :href="route('book')" variant="on-dark" class="mt-8">Plan an evening</x-ui.button>
         </div>
 
         <nav aria-label="Footer">
@@ -57,6 +56,9 @@
     <div class="border-t border-line-on-dark">
         <div class="container-page flex flex-col gap-2 py-6 text-sm text-muted-on-dark sm:flex-row sm:justify-between">
             <p>&copy; {{ now(\App\Support\Format::TIMEZONE)->year }} {{ $name }}</p>
+            @if (\App\Support\Content::privacyVisible())
+                <a href="{{ route('privacy') }}" class="inline-flex min-h-tap items-center hover:text-saffron">Privacy notice</a>
+            @endif
         </div>
     </div>
 </footer>

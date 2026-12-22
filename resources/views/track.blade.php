@@ -1,63 +1,55 @@
-@extends('layouts.app')
+{{--
+    Track a booking. Same GET lookup as before (reference_number + email);
+    new design only. Event date and time are shown as the guest entered them.
+--}}
+@extends('layouts.site')
 
-@section('title', 'Track Your Booking Enquiry | Olami Chef Collective')
+@php use App\Support\Format; @endphp
+
+@section('title', 'Track a booking · Olami Chef Collective')
+@section('meta_description', 'Check the status of your Olami Chef Collective booking enquiry.')
+@section('whatsapp_page', 'the booking tracking page')
+
+@push('head')<meta name="robots" content="noindex">@endpush
 
 @section('content')
-<section class="py-14 px-5 sm:px-8 bg-sandstone border-b border-hairline">
-    <div class="mx-auto max-w-3xl space-y-4">
-        <span class="text-xs font-semibold uppercase tracking-widest text-gold">Enquiry Status</span>
-        <h1 class="text-4xl sm:text-5xl font-bold text-obsidian">Track Your Booking</h1>
-        <p class="text-base text-muted leading-relaxed">
-            Enter your unique booking reference number and the email address used when submitting your request.
-        </p>
-    </div>
-</section>
+    <x-ui.page-header tone="blush" title="Track a booking" size="lg">
+        <x-slot:intro>Enter your reference and the email address you used for the enquiry.</x-slot:intro>
+    </x-ui.page-header>
 
-<section class="py-14 px-5 sm:px-8 bg-white">
-    <div class="mx-auto max-w-3xl space-y-8">
-        <form method="GET" action="{{ route('track') }}" class="rounded-3xl border border-hairline bg-white p-6 sm:p-8 shadow-sm space-y-5">
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
-                <div>
-                    <label class="block text-xs font-semibold uppercase tracking-wider text-muted mb-1.5">Reference Number *</label>
-                    <input type="text" name="reference_number" required value="{{ request('reference_number') }}" placeholder="OCC-2026-1234AB" class="w-full rounded-xl border border-hairline px-4 py-3 text-sm font-mono focus:outline-none focus:border-gold">
-                </div>
-                <div>
-                    <label class="block text-xs font-semibold uppercase tracking-wider text-muted mb-1.5">Email Address *</label>
-                    <input type="email" name="email" required value="{{ request('email') }}" placeholder="name@example.com" class="w-full rounded-xl border border-hairline px-4 py-3 text-sm focus:outline-none focus:border-gold">
-                </div>
+    <x-ui.section tone="light" labelledby="track-form-title">
+        <div class="grid gap-16 lg:grid-cols-2 lg:gap-20">
+            <div>
+                <h2 id="track-form-title" class="sr-only">Find your enquiry</h2>
+                <form method="GET" action="{{ route('track') }}" class="space-y-6">
+                    <x-ui.field name="reference_number" label="Reference" required :value="request('reference_number')" placeholder="OCC-2026-1234AB" autocapitalize="characters" spellcheck="false" />
+                    <x-ui.field name="email" label="Email" type="email" required :value="request('email')" autocomplete="email" />
+                    <x-ui.button type="submit">Check status</x-ui.button>
+                </form>
             </div>
-            <button type="submit" class="px-8 py-3.5 rounded-full bg-gold text-white text-sm font-semibold hover:bg-gold-light transition-colors">
-                Check Status
-            </button>
-        </form>
 
-        @if($notFound)
-            <div class="rounded-2xl border border-rose-200 bg-rose-50 p-6 text-sm text-rose-800">
-                No booking enquiry matched that reference number and email address. Please verify both details and try again.
-            </div>
-        @endif
-
-        @if($booking)
-            <div class="rounded-3xl border border-gold/40 bg-sandstone p-8 space-y-5">
-                <div class="flex flex-wrap items-center justify-between gap-4 border-b border-hairline pb-4">
-                    <div>
-                        <p class="font-mono text-xs text-gold font-semibold">{{ $booking->reference_number }}</p>
-                        <h2 class="text-2xl font-bold text-obsidian">{{ $booking->service_name }}</h2>
+            <div aria-live="polite">
+                @if ($notFound)
+                    <div class="border-l-4 border-ember bg-white p-6">
+                        <p class="font-semibold">We couldn’t find that enquiry.</p>
+                        <p class="mt-2">No enquiry matches that reference and email address. Please check both and try again.</p>
                     </div>
-                    <span class="px-4 py-1.5 rounded-full bg-gold text-white text-xs font-semibold uppercase tracking-wider">
-                        {{ \App\Models\Booking::STATUSES[$booking->status] ?? ucfirst($booking->status) }}
-                    </span>
-                </div>
-                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 text-sm">
-                    <div><span class="text-xs uppercase text-muted block">Preferred Date</span><strong>{{ $booking->preferred_date }}</strong></div>
-                    <div><span class="text-xs uppercase text-muted block">Preferred Time</span><strong>{{ $booking->preferred_time }}</strong></div>
-                    <div><span class="text-xs uppercase text-muted block">Guests</span><strong>{{ $booking->guest_count }}</strong></div>
-                </div>
-                <p class="text-xs text-muted">
-                    All booking enquiries are personally reviewed by our leadership before formal confirmation.
-                </p>
+                @endif
+
+                @if ($booking)
+                    <article class="tone-aubergine p-8 sm:p-12" aria-labelledby="booking-result-title">
+                        <p class="break-all text-sm text-muted-on-dark">{{ $booking->reference_number }}</p>
+                        <h3 id="booking-result-title" class="mt-2 text-display-sm">{{ $booking->service_name }}</h3>
+                        <p class="mt-6"><span class="inline-flex rounded-full bg-saffron px-4 py-1.5 text-sm font-semibold text-aubergine"><span class="sr-only">Status: </span>{{ \App\Models\Booking::STATUSES[$booking->status] ?? ucfirst(str_replace('_', ' ', $booking->status)) }}</span></p>
+                        <dl class="mt-8 grid gap-6 sm:grid-cols-3">
+                            <div><dt class="text-sm text-muted-on-dark">Date</dt><dd class="mt-1 text-lead">{{ Format::eventDate($booking->preferred_date) }}</dd></div>
+                            <div><dt class="text-sm text-muted-on-dark">Time</dt><dd class="mt-1 text-lead">{{ Format::eventTime($booking->preferred_time) }}</dd></div>
+                            <div><dt class="text-sm text-muted-on-dark">Guests</dt><dd class="mt-1 text-lead">{{ $booking->guest_count }}</dd></div>
+                        </dl>
+                        <p class="mt-8 text-sm text-muted-on-dark">Every enquiry is reviewed before it is confirmed.</p>
+                    </article>
+                @endif
             </div>
-        @endif
-    </div>
-</section>
+        </div>
+    </x-ui.section>
 @endsection
