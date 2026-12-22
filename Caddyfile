@@ -1,0 +1,39 @@
+# Same as Railpack's default PHP Caddyfile, except the log level.
+# The default logs every request at DEBUG, including full URLs with their
+# query strings (for example an admin search for a guest's name or email).
+# WARN keeps warnings and errors only. Railpack uses this file because it is
+# in the project root.
+{
+	admin off
+	persist_config off
+	auto_https off
+
+	{$CADDY_GLOBAL_OPTIONS}
+
+	log {
+		format json
+		output stderr
+		level WARN
+	}
+
+	frankenphp {
+		{$FRANKENPHP_CONFIG}
+	}
+}
+
+{$CADDY_EXTRA_CONFIG}
+
+:{$PORT:80} {
+	root * /app/public
+
+	encode zstd br gzip
+
+	file_server {
+		hide .git
+		hide .env*
+	}
+
+	{$CADDY_SERVER_EXTRA_DIRECTIVES}
+
+	php_server
+}
