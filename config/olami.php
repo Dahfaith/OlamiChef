@@ -23,6 +23,26 @@ return [
         'private-chef-services' => 'salmon-quinoa-bowl',
     ],
 
+    // Booking form: which questions each experience asks (by slug).
+    //   event      date, time, location, guests
+    //   residency  arrival and departure dates, location, guests, meals needed
+    //   placement  start date, location, household size, days per week
+    //   holiday    asks "one event or several days?" first, then the event
+    //              questions or the villa residency questions
+    // Experiences not listed here are events.
+    'booking_kinds' => [
+        'luxury-villa-stays' => 'residency',
+        'private-chef-services' => 'placement',
+        'holiday-culinary-experiences' => 'holiday',
+    ],
+
+    // Experiences whose occasion question is "What are we celebrating?".
+    // Every other experience asks "Tell us what you need".
+    'celebrating_experiences' => [
+        'private-dining',
+        'celebrations-and-special-occasions',
+    ],
+
     // POPIA privacy notice: a draft until legal review. While false it shows
     // locally and on preview only, and the pre-launch check fails.
     'privacy_approved' => false,

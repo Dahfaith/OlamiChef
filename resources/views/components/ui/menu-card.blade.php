@@ -35,7 +35,7 @@
             <p class="mx-auto mt-10 max-w-md border-t border-line pt-6 text-sm text-muted">{{ $menu->notes }}</p>
         @endif
         <div class="mt-auto pt-10">
-            <a href="{{ route('book', array_filter(['service' => $menu->service?->slug, 'chef' => $menu->chef?->id])) }}" class="link inline-flex min-h-tap items-center">
+            <a href="{{ route('book', array_filter(['service' => $menu->service?->slug, 'chef' => $menu->chef?->id, 'menu' => $menu->slug])) }}" class="link inline-flex min-h-tap items-center">
                 Ask about this menu<span class="sr-only">: {{ $menu->title }}</span>
             </a>
         </div>

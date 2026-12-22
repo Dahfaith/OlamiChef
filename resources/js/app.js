@@ -104,23 +104,58 @@ function initMenu() {
 }
 
 /**
- * WhatsApp button: round icon while the hero is on screen, full button once
- * the hero has scrolled out of view.
+ * WhatsApp button: always the round icon. Hidden (and out of the tab order)
+ * while the footer is on screen, so it never covers footer links.
  */
 function initWhatsApp() {
-    const button = document.querySelector('body > [data-whatsapp][data-compact]');
-    const hero = document.querySelector('[data-hero]');
-    if (!button) return;
-    if (!hero || !('IntersectionObserver' in window)) {
-        button.dataset.compact = 'false';
-        return;
-    }
-    // The part of the hero behind the sticky header does not count as on screen.
-    const header = document.querySelector('body > header');
-    const top = header ? Math.round(header.getBoundingClientRect().height) : 0;
+    const button = document.querySelector('body > [data-whatsapp]');
+    const footer = document.querySelector('body > footer');
+    if (!button || !footer || !('IntersectionObserver' in window)) return;
     new IntersectionObserver(([entry]) => {
-        button.dataset.compact = entry.isIntersecting ? 'true' : 'false';
-    }, { rootMargin: `-${top}px 0px 0px 0px` }).observe(hero);
+        button.dataset.hidden = String(entry.isIntersecting);
+        button.tabIndex = entry.isIntersecting ? -1 : 0;
+    }).observe(footer);
+}
+
+/**
+ * Booking form. Works without this: these only add comfort.
+ * - Send / Continue can't be pressed twice while the page is loading.
+ * - Copy button for the booking reference.
+ */
+function initForms() {
+    document.querySelectorAll('form[data-once]').forEach((form) => {
+        form.addEventListener('submit', (e) => {
+            if (form.dataset.sending === 'true') {
+                e.preventDefault();
+                return;
+            }
+            form.dataset.sending = 'true';
+            const pressed = e.submitter;
+            if (pressed && pressed.dataset.busyLabel) {
+                pressed.setAttribute('aria-disabled', 'true');
+                pressed.querySelector('[data-label]')?.replaceChildren(pressed.dataset.busyLabel);
+            }
+        });
+    });
+
+    document.querySelectorAll('[data-copy]').forEach((button) => {
+        if (!navigator.clipboard) return;
+        const status = document.getElementById(button.getAttribute('aria-describedby') || '') || button.nextElementSibling;
+        button.hidden = false;
+        button.addEventListener('click', async () => {
+            try {
+                await navigator.clipboard.writeText(button.dataset.copy);
+                button.querySelector('[data-label]').textContent = 'Copied';
+                if (status) status.textContent = 'Reference copied.';
+                setTimeout(() => {
+                    button.querySelector('[data-label]').textContent = 'Copy';
+                    if (status) status.textContent = '';
+                }, 2500);
+            } catch {
+                if (status) status.textContent = 'Couldn’t copy. Please select the reference and copy it.';
+            }
+        });
+    });
 }
 
 document.addEventListener('DOMContentLoaded', () => {
@@ -128,4 +163,5 @@ document.addEventListener('DOMContentLoaded', () => {
     initFilters();
     initMarquees();
     initMenu();
+    initForms();
 });

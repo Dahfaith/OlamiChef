@@ -21,6 +21,8 @@
     $id = $id ?? 'field-' . str_replace(['[', ']', '.'], '-', $name);
     $errorKey = str_replace(['[', ']'], ['.', ''], $name);
     $error = $error ?: $errors->first($errorKey);
+    // The first field with an error gets focus when the page loads (no JavaScript needed).
+    $autofocus = $error && array_key_first($errors->getMessages()) === $errorKey;
     $current = old($errorKey, $value);
     $describedBy = collect([$hint ? "{$id}-hint" : null, $error ? "{$id}-error" : null])->filter()->implode(' ');
 @endphp
@@ -40,6 +42,7 @@
             'name' => $name,
             'aria-invalid' => $error ? 'true' : 'false',
             'aria-describedby' => $describedBy ?: null,
+            'autofocus' => $autofocus ?: null,
         ]);
     @endphp
 

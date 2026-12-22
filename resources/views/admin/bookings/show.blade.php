@@ -13,17 +13,32 @@
 
 <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
     <div class="lg:col-span-7 space-y-6">
+        {{-- Allergies stand apart from dietary preferences, so they are never missed. --}}
+        @if (filled($booking->allergies))
+            <div class="rounded-2xl border-2 border-red-600 bg-red-50 p-5 text-red-900" role="note" aria-labelledby="allergy-title">
+                <p id="allergy-title" class="flex items-center gap-2 text-sm font-bold uppercase tracking-wider">
+                    <svg class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M8.5 2.6a1.7 1.7 0 0 1 3 0l6.3 11.6A1.7 1.7 0 0 1 16.3 17H3.7a1.7 1.7 0 0 1-1.5-2.6L8.5 2.6ZM10 7a1 1 0 0 0-1 1v3a1 1 0 1 0 2 0V8a1 1 0 0 0-1-1Zm0 8a1.2 1.2 0 1 0 0-2.4 1.2 1.2 0 0 0 0 2.4Z" clip-rule="evenodd"/></svg>
+                    Allergies
+                </p>
+                <p class="mt-2 whitespace-pre-line text-base font-semibold">{{ $booking->allergies }}</p>
+            </div>
+        @else
+            <div class="rounded-2xl border border-slate-200 bg-white p-4 text-sm text-slate-600">
+                <span class="font-semibold">Allergies:</span> none given{{ $booking->privacy_consented_at ? '' : ' (this enquiry was made before the form asked about allergies separately; check dietary requirements)' }}.
+            </div>
+        @endif
         <div class="bg-white rounded-2xl border border-slate-200 p-6 grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm">
             <div><span class="text-xs uppercase text-slate-500 block">Email</span>{{ $booking->email }}</div>
             <div><span class="text-xs uppercase text-slate-500 block">Phone</span>{{ $booking->phone_country_code }} {{ $booking->phone_number }}</div>
-            <div><span class="text-xs uppercase text-slate-500 block">Experience</span>{{ $booking->service_name }}</div>
-            <div><span class="text-xs uppercase text-slate-500 block">Date &amp; Time</span>{{ $booking->preferred_date }} at {{ $booking->preferred_time }}</div>
-            <div><span class="text-xs uppercase text-slate-500 block">Location</span>{{ $booking->event_location }}</div>
-            <div><span class="text-xs uppercase text-slate-500 block">Guests</span>{{ $booking->guest_count }}</div>
-            <div class="sm:col-span-2"><span class="text-xs uppercase text-slate-500 block">Cuisine Preferences</span>{{ $booking->cuisine_preferences ?: 'None specified' }}</div>
-            <div class="sm:col-span-2"><span class="text-xs uppercase text-slate-500 block">Dietary Requirements</span>{{ $booking->dietary_requirements ?: 'None specified' }}</div>
-            <div class="sm:col-span-2"><span class="text-xs uppercase text-slate-500 block">Special Requests</span>{{ $booking->special_requests ?: 'None' }}</div>
-            <div class="sm:col-span-2"><span class="text-xs uppercase text-slate-500 block">Additional Info</span>{{ $booking->additional_info ?: 'None' }}</div>
+            {{-- Every answer from the booking form, worded for its experience; times as the guest entered them. --}}
+            @foreach (collect(\App\Support\BookingForm::bookingSummary($booking, skip: ['allergies']))->except(4) as $rows)
+                @foreach ($rows as [$label, $value])
+                    <div @class(['sm:col-span-2' => mb_strlen($value) > 40])><span class="text-xs uppercase text-slate-500 block">{{ $label }}</span><span class="whitespace-pre-line">{{ $value }}</span></div>
+                @endforeach
+            @endforeach
+            @if ($booking->privacy_consented_at)
+                <div><span class="text-xs uppercase text-slate-500 block">Privacy consent</span>{{ \App\Support\Format::dateTime($booking->privacy_consented_at) }}</div>
+            @endif
         </div>
 
         <div class="bg-white rounded-2xl border border-slate-200 p-6 space-y-4">

@@ -192,6 +192,12 @@ class PublicController extends Controller
         return view('contact', compact('contactInfo'));
     }
 
+    /**
+     * Track a booking: needs both the reference and the email address used,
+     * so changing or guessing a reference alone shows nothing. The form
+     * posts (the email address never goes in a URL); the old GET links keep
+     * working. Lookups are rate limited on the POST route.
+     */
     public function trackBooking(Request $request)
     {
         $booking = null;
@@ -212,7 +218,11 @@ class PublicController extends Controller
             }
         }
 
-        return view('track', compact('booking', 'notFound'));
+        $reference = $request->input('reference_number', $request->session()->get('track.reference'));
+
+        return response()
+            ->view('track', compact('booking', 'notFound', 'reference'))
+            ->header('Cache-Control', 'no-store, private');
     }
 
     public function submitContact(Request $request)

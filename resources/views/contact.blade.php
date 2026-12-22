@@ -9,6 +9,8 @@
     $info = $contactInfo ?? [];
     $email = trim((string) ($info['concierge_email'] ?? ''));
     $phone = trim((string) ($info['concierge_phone'] ?? ''));
+    // The floating WhatsApp button is hidden on this page; it is a normal link here instead.
+    $whatsapp = \App\Support\WhatsApp::url($info['whatsapp_number'] ?? null, 'the contact page');
     $subjects = [
         'General Concierge Enquiry' => 'General enquiry',
         'Private Dining Consultation' => 'Private dining consultation',
@@ -20,7 +22,7 @@
 
 @section('title', 'Contact · Olami Chef Collective')
 @section('meta_description', 'Contact Olami Chef Collective for general enquiries, estate partnerships and culinary consultations.')
-@section('whatsapp_page', 'the contact page')
+@section('no_whatsapp', '1')
 
 @section('content')
     <x-ui.page-header tone="saffron" title="Contact" size="lg">
@@ -67,7 +69,7 @@
                 @endif
             </div>
 
-            @if ($email || $phone || filled($info['location'] ?? null) || filled($info['operating_hours'] ?? null))
+            @if ($email || $phone || $whatsapp || filled($info['location'] ?? null) || filled($info['operating_hours'] ?? null))
                 <aside aria-labelledby="contact-details-title" class="tone-aubergine self-start p-8 sm:p-10">
                     <h2 id="contact-details-title" class="font-display text-display-sm">Get in touch</h2>
                     <dl class="mt-8 space-y-6">
@@ -82,6 +84,9 @@
                         @endif
                         @if ($phone)
                             <div><dt class="text-sm text-muted-on-dark">Phone</dt><dd><a href="tel:{{ preg_replace('/[^\d+]/', '', $phone) }}" class="inline-flex min-h-tap items-center text-lead underline underline-offset-4 hover:text-saffron">{{ $phone }}</a></dd></div>
+                        @endif
+                        @if ($whatsapp)
+                            <div><dt class="text-sm text-muted-on-dark">WhatsApp</dt><dd><a href="{{ $whatsapp }}" target="_blank" rel="noopener noreferrer" class="inline-flex min-h-tap items-center text-lead underline underline-offset-4 hover:text-saffron">Message us on WhatsApp<span class="sr-only"> (opens in a new tab)</span></a></dd></div>
                         @endif
                     </dl>
                 </aside>

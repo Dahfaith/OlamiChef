@@ -175,13 +175,15 @@ class HomepageTest extends TestCase
         $this->assertSame('', SiteSetting::getValue('homepage')['story_body']);
     }
 
-    public function test_whatsapp_starts_compact_on_the_homepage(): void
+    public function test_whatsapp_is_the_round_icon_only(): void
     {
         SiteSetting::updateOrCreate(['key' => 'contact_info'], ['value' => ['whatsapp_number' => '+27 82 000 0000']]);
 
         $html = $this->get('/')->getContent();
-        $this->assertMatchesRegularExpression('/data-whatsapp\s+data-compact="true"/', $html);
-        $this->assertStringContainsString('data-whatsapp-label>WhatsApp us<', $html);
+        $this->assertStringContainsString('data-whatsapp', $html);
+        $this->assertStringNotContainsString('data-compact', $html);
+        $this->assertStringNotContainsString('data-whatsapp-label', $html);
+        $this->assertStringContainsString('<span class="sr-only">WhatsApp us (opens in a new tab)</span>', $html);
     }
 
     public function test_structured_data_has_no_invented_details(): void

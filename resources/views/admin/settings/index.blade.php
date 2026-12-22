@@ -24,6 +24,20 @@
     </div>
 </form>
 
+<form method="POST" action="{{ route('admin.settings.booking') }}" class="bg-white rounded-2xl border border-slate-200 p-6 space-y-4">
+    @csrf
+    <h2 class="text-xl font-bold">Booking Form: Budget Bands</h2>
+    <p class="text-sm text-slate-600 max-w-2xl">One band per line, exactly as guests should see it, for example a rand range you actually quote. Leave empty to hide the budget question on the live site. Guests can always choose "Prefer not to say".</p>
+    <div>
+        <label for="budget_bands" class="block text-xs uppercase text-slate-500 mb-1">Budget bands</label>
+        <textarea id="budget_bands" name="budget_bands" rows="5" class="w-full max-w-md rounded-xl border border-slate-300 px-3 py-2 text-sm">{{ old('budget_bands', implode("\n", $budgetBands)) }}</textarea>
+        @error('budget_bands')<p class="text-xs text-red-600 mt-1">{{ $message }}</p>@enderror
+    </div>
+    <div>
+        <button type="submit" class="px-6 py-2.5 rounded-full bg-[#18181B] text-white text-xs font-semibold hover:bg-[#F26422]">Save Budget Bands</button>
+    </div>
+</form>
+
 <div class="bg-white rounded-2xl border border-slate-200 p-6 space-y-6">
     <h2 class="text-xl font-bold">Administrator Access</h2>
     <div class="divide-y divide-slate-100">

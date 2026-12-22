@@ -51,7 +51,7 @@
                                 <div class="text-xs text-slate-500">{{ $booking->guest_count }} guests</div>
                             </td>
                             <td class="px-5 py-4">
-                                <div>{{ $booking->preferred_date }} · {{ $booking->preferred_time }}</div>
+                                <div>{{ \App\Support\Format::eventDate($booking->preferred_date) }}{{ $booking->end_date ? " to " . \App\Support\Format::eventDate($booking->end_date) : "" }}{{ filled($booking->preferred_time) ? " · " . \App\Support\Format::eventTime($booking->preferred_time) : "" }}</div>
                                 <div class="text-xs text-slate-500">{{ $booking->event_location }}</div>
                             </td>
                             <td class="px-5 py-4">

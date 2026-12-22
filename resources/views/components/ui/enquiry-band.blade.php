@@ -10,7 +10,7 @@
     'tone' => 'ember',
 ])
 @php
-    $title ??= \App\Models\SiteSetting::getValue('homepage')['enquiry_title'] ?? 'What are we celebrating?';
+    $title ??= $service ? \App\Support\BookingForm::occasionLabel($service->slug) : 'Tell us what you need';
     $params = array_filter(['service' => $service?->slug, 'chef' => $chef?->id]);
 @endphp
 <x-ui.section :tone="$tone" labelledby="enquiry-band-title">

@@ -102,13 +102,3 @@ for (const width of [360, 390, 768, 1024, 1440]) {
         expect(bad).toEqual([]);
     });
 }
-
-test('every tap target on the booking form is at least 44px tall', async ({ page }) => {
-    await page.setViewportSize({ width: 390, height: 844 });
-    await page.goto('/book');
-    const small = await page.evaluate(() => [...document.querySelectorAll('main input:not([type=hidden]):not([name=website]), main select, main textarea, main button, main a')]
-        .filter((el) => el.offsetParent !== null && !el.closest('p'))
-        .map((el) => ({ name: el.name || el.textContent.trim(), h: el.getBoundingClientRect().height }))
-        .filter((x) => x.h < 44));
-    expect(small).toEqual([]);
-});

@@ -19,7 +19,7 @@
     @if ($statement !== '')
         <x-ui.section tone="light" labelledby="statement-title">
             <h2 id="statement-title" class="sr-only">Who we are</h2>
-            <p class="max-w-5xl font-display text-display-md leading-tight lg:text-display-lg lg:leading-[1.05]">{{ $statement }}</p>
+            <p class="max-w-3xl font-display text-2xl leading-snug lg:text-[2rem] lg:leading-[1.3]">{{ $statement }}</p>
         </x-ui.section>
     @endif
 

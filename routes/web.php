@@ -22,11 +22,19 @@ Route::post('/contact', [PublicController::class, 'submitContact'])
     ->middleware('throttle:10,15')
     ->name('contact.submit');
 Route::get('/track', [PublicController::class, 'trackBooking'])->name('track');
+Route::post('/track', [PublicController::class, 'trackBooking'])
+    ->middleware('throttle:20,15')
+    ->name('track.lookup');
 
-// Booking Request Routes (Option A: Owner Approval)
+// Booking enquiry, step by step (Option A: owner approval). Send and step
+// limits live in BookingController: only successful sends count towards the
+// 10 per 15 minutes, and a guest who hits a limit keeps their answers.
 Route::get('/book', [BookingController::class, 'create'])->name('book');
+Route::post('/book/step', [BookingController::class, 'saveStep'])
+    ->name('book.step');
+Route::post('/book/reset', [BookingController::class, 'reset'])->name('book.reset');
+Route::get('/book/received', [BookingController::class, 'received'])->name('book.received');
 Route::post('/book', [BookingController::class, 'store'])
-    ->middleware('throttle:10,15')
     ->name('book.store');
 
 // SEO
@@ -86,6 +94,7 @@ Route::prefix('admin')->name('admin.')->group(function () {
 
         Route::get('/settings', [CatalogController::class, 'settings'])->name('settings.index');
         Route::post('/settings/notifications', [CatalogController::class, 'saveNotifications'])->name('settings.notifications');
+        Route::post('/settings/booking', [CatalogController::class, 'saveBookingSettings'])->name('settings.booking');
         Route::post('/settings/admins', [CatalogController::class, 'storeAdmin'])->name('settings.admins.store');
         Route::post('/settings/password', [CatalogController::class, 'updatePassword'])->name('settings.password');
     });

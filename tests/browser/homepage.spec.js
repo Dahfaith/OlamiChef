@@ -48,22 +48,32 @@ test('live state hides drafts, placeholders and empty menu links', async ({ page
     }
 });
 
-test('WhatsApp is a round icon over the hero, full button after it', async ({ page }) => {
-    await page.setViewportSize({ width: 1440, height: 800 });
-    await page.goto(STATES.drafts);
-    const wa = page.locator('body > [data-whatsapp]');
-    await expect(wa).toHaveAttribute('data-compact', 'true');
-    await expect(wa).toHaveAccessibleName(/WhatsApp us/);
-    const small = await wa.boundingBox();
-    expect(small.width).toBeLessThanOrEqual(60);
-    expect(small.height).toBeGreaterThanOrEqual(44);
+test('WhatsApp is the round icon only, and hides while the footer is on screen', async ({ page }) => {
+    for (const width of [390, 1440]) {
+        await page.setViewportSize({ width, height: 800 });
+        await page.goto(STATES.drafts);
+        const wa = page.locator('body > [data-whatsapp]');
+        await expect(wa).toHaveAccessibleName(/WhatsApp us/);
+        const box = await wa.boundingBox();
+        expect(box.width).toBeLessThanOrEqual(60);
+        expect(box.height).toBeGreaterThanOrEqual(44);
 
-    await page.evaluate(() => window.scrollTo(0, document.querySelector('[data-hero]').getBoundingClientRect().bottom + window.scrollY));
-    await expect(wa).toHaveAttribute('data-compact', 'false');
-    expect((await wa.boundingBox()).width).toBeGreaterThan(120);
+        // Further down the page it stays the round icon.
+        await page.evaluate(() => window.scrollTo(0, document.querySelector('[data-hero]').getBoundingClientRect().bottom + window.scrollY));
+        await page.waitForTimeout(300);
+        expect((await wa.boundingBox()).width).toBeLessThanOrEqual(60);
+        await expect(wa).toBeVisible();
 
-    await page.evaluate(() => window.scrollTo(0, 0));
-    await expect(wa).toHaveAttribute('data-compact', 'true');
+        // Footer on screen: hidden, and out of the tab order.
+        await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
+        await expect(wa).toHaveAttribute('data-hidden', 'true');
+        await expect(wa).toBeHidden();
+        await expect(wa).toHaveAttribute('tabindex', '-1');
+
+        await page.evaluate(() => window.scrollTo(0, 0));
+        await expect(wa).toHaveAttribute('data-hidden', 'false');
+        await expect(wa).toBeVisible();
+    }
 });
 
 test('menu button lines turn into an X when open', async ({ page }) => {

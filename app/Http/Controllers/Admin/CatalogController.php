@@ -367,7 +367,9 @@ class CatalogController extends Controller
             'email_notifications_enabled' => true,
         ]);
 
-        return view('admin.settings.index', compact('currentAdmin', 'admins', 'notifications'));
+        $budgetBands = \App\Support\BookingForm::budgetBands();
+
+        return view('admin.settings.index', compact('currentAdmin', 'admins', 'notifications', 'budgetBands'));
     }
 
     public function saveNotifications(Request $request)
@@ -389,6 +391,34 @@ class CatalogController extends Controller
 
         return back()->with('success', 'Notification settings saved.');
     }
+
+    /**
+     * Budget bands for the booking form, one per line, written by the owner
+     * (none are invented). While the list is empty the budget question is
+     * hidden on the live site.
+     */
+    public function saveBookingSettings(Request $request)
+    {
+        $validated = $request->validate([
+            'budget_bands' => ['nullable', 'string', 'max:2000'],
+        ]);
+
+        $bands = collect(preg_split('/\R/', (string) ($validated['budget_bands'] ?? '')))
+            ->map(fn ($b) => trim($b))
+            ->filter()
+            ->unique()
+            ->take(12)
+            ->values()
+            ->all();
+
+        $setting = SiteSetting::firstOrNew(['key' => 'booking_settings']);
+        $setting->is_public = false;
+        $setting->value = array_merge((array) ($setting->value ?? []), ['budget_bands' => $bands]);
+        $setting->save();
+
+        return back()->with('success', $bands ? 'Budget bands saved.' : 'Budget bands cleared: the budget question is hidden.');
+    }
+
 
     public function storeAdmin(Request $request)
     {

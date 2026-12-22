@@ -1,5 +1,5 @@
 {{--
-    All experiences as a numbered list. Each row keeps id="{slug}" so old
+    All experiences as a list (not numbered: they are not steps). Each row keeps id="{slug}" so old
     links to /experiences#{slug} still land on the right one.
 --}}
 @extends('layouts.site')
@@ -13,11 +13,10 @@
 
     <x-ui.section tone="light" labelledby="experience-list-title" class="pt-0 sm:pt-0">
         <h2 id="experience-list-title" class="sr-only">All experiences</h2>
-        <ol class="border-b-2 border-aubergine">
-            @foreach ($services as $i => $service)
+        <ul class="border-b-2 border-aubergine">
+            @foreach ($services as $service)
                 <li id="{{ $service->slug }}" class="group relative scroll-mt-28 border-t-2 border-aubergine">
-                    <div class="grid gap-x-10 gap-y-3 py-8 sm:grid-cols-[4rem_minmax(0,1fr)_auto] sm:items-center lg:py-10">
-                        <span aria-hidden="true" class="font-display text-2xl text-ember">{{ str_pad($i + 1, 2, '0', STR_PAD_LEFT) }}</span>
+                    <div class="grid gap-x-10 gap-y-3 py-8 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center lg:py-10">
                         <div>
                             <h3 class="text-display-sm lg:text-display-md">
                                 <a href="{{ route('experiences.show', $service->slug) }}" class="after:absolute after:inset-0 focus-visible:outline-none">{{ $service->title }}</a>
@@ -33,7 +32,7 @@
                     <span aria-hidden="true" class="pointer-events-none absolute inset-0 hidden outline outline-[3px] outline-offset-4 outline-aubergine group-has-[:focus-visible]:block"></span>
                 </li>
             @endforeach
-        </ol>
+        </ul>
     </x-ui.section>
 
     <x-ui.enquiry-band />

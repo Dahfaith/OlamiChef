@@ -93,6 +93,12 @@ class DashboardController extends Controller
                 'Status',
                 'Assigned Chef',
                 'Submitted At',
+                'Departure Date',
+                'Meals Needed',
+                'Days Per Week',
+                'Dietary Preferences',
+                'Allergies',
+                'Budget',
             ]);
             foreach ($bookings as $b) {
                 fputcsv($handle, [
@@ -108,6 +114,12 @@ class DashboardController extends Controller
                     Booking::STATUSES[$b->status] ?? $b->status,
                     $b->assignedChef?->name ?? 'Unassigned',
                     $b->created_at?->toDateTimeString(),
+                    $b->end_date,
+                    $b->meals_needed,
+                    $b->days_per_week,
+                    $b->dietary_requirements,
+                    $b->allergies,
+                    $b->budget_band,
                 ]);
             }
             fclose($handle);
@@ -150,11 +162,12 @@ class DashboardController extends Controller
             ]);
         }
 
-        if ($statusChanged) {
+        if ($statusChanged && \App\Support\Mailer::canSend()) {
             try {
                 Mail::to($booking->email)->send(new BookingStatusUpdatedMail($booking));
             } catch (\Throwable $e) {
-                Log::warning('Status update email failed: ' . $e->getMessage());
+                // No guest details in the log: mail errors can quote the address.
+                Log::warning('Status update email could not be sent.', ['booking_id' => $booking->id, 'error' => class_basename($e)]);
             }
         }
 

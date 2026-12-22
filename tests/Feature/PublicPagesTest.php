@@ -155,14 +155,14 @@ class PublicPagesTest extends TestCase
     {
         $chef = Chef::create(['slug' => 'pick', 'name' => 'Pick Me', 'title' => 'Chef', 'bio' => 'Bio.', 'is_published' => true]);
 
-        $this->get('/book?service=bespoke-catering&chef=' . $chef->id)
-            ->assertOk()
-            ->assertSee('<option value="bespoke-catering" selected>', false)
-            ->assertSee('<option value="' . $chef->id . '" selected>', false);
+        $html = $this->get('/book?service=bespoke-catering&chef=' . $chef->id)->assertOk()->getContent();
+        $this->assertMatchesRegularExpression('/value="bespoke-catering"\s+class="[^"]*"\s+checked/', $html);
+        $this->assertStringContainsString('<option value="' . $chef->id . '" selected>', $html);
     }
 
     public function test_booking_confirmation_gives_reference_and_never_mentions_email(): void
     {
+        // An older single-page form posting everything at once still works.
         $this->post('/book', [
             'full_name' => 'Ada Guest',
             'email' => 'ada@example.com',
@@ -173,12 +173,13 @@ class PublicPagesTest extends TestCase
             'preferred_time' => '19:30',
             'event_location' => 'Constantia',
             'guest_count' => 6,
-        ])->assertRedirect(route('book'));
+            'privacy_consent' => '1',
+        ])->assertRedirect(route('book.received'));
 
         $booking = Booking::firstOrFail();
-        $page = $this->get('/book')->assertOk()
+        $page = $this->get('/book/received')->assertOk()
             ->assertSee($booking->reference_number)
-            ->assertSee(e(route('track', ['reference_number' => $booking->reference_number])), false)
+            ->assertSee('href="' . route('track') . '"', false)
             ->assertSee(now('Africa/Johannesburg')->addDays(10)->format('d/m/Y'))
             ->assertSee('19:30')
             ->getContent();

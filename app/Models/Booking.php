@@ -35,6 +35,16 @@ class Booking extends Model
         'preferred_chef_id',
         'additional_info',
         'assigned_chef_id',
+        'end_date',
+        'meals_needed',
+        'days_per_week',
+        'allergies',
+        'budget_band',
+        'dish_slug',
+        'menu_slug',
+        'privacy_consented_at',
+        'submission_token',
+        'holiday_length',
         'status',
     ];
 

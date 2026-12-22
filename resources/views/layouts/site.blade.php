@@ -27,6 +27,8 @@
         <x-site.footer />
     @endunless
 
-    <x-ui.whatsapp-button :number="$contactInfo['whatsapp_number'] ?? null" :page="$__env->yieldContent('whatsapp_page', $pageTitle)" :compact="$__env->hasSection('has_hero')" />
+    @unless ($__env->hasSection('no_whatsapp'))
+        <x-ui.whatsapp-button :number="$contactInfo['whatsapp_number'] ?? null" :page="$__env->yieldContent('whatsapp_page', $pageTitle)" />
+    @endunless
 </body>
 </html>
