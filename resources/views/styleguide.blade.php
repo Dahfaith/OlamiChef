@@ -22,7 +22,7 @@
 
     // Drafts: "Draft – confirm with Chef Olami". Shown locally and on preview only.
     $sampleDishes = [
-        ['name' => 'Durban-style prawn curry', 'region' => 'kwazulu-natal', 'photo' => 'prawn-curry-rice', 'description' => 'Draft – confirm with Chef Olami.'],
+        ['name' => 'Durban-style prawn curry', 'region' => 'kwazulu-natal', 'photo' => null, 'description' => 'Draft – confirm with Chef Olami.'],
         ['name' => 'Durban samoosas', 'region' => 'kwazulu-natal', 'photo' => 'samosas-green-chilli', 'description' => 'Draft – confirm with Chef Olami.'],
         ['name' => 'Braai-glazed ribs', 'region' => null, 'photo' => 'grilled-ribs-board', 'description' => 'Draft – confirm with Chef Olami. Region to confirm.'],
         ['name' => 'Braaied snoek, apricot glaze', 'region' => 'west-coast', 'photo' => null, 'description' => 'Draft – confirm with Chef Olami.'],
@@ -32,31 +32,16 @@
 @endphp
 
 @section('content')
-    {{-- Intro: the hero pattern. Headline full width, bowl rising from the bottom edge. --}}
-    <section class="tone-saffron relative overflow-hidden" aria-labelledby="sg-title">
-        <div class="container-page pt-section">
-            <p class="eyebrow mb-6">Stage 1 · Design system · Local only</p>
-            <h1 id="sg-title" class="text-display-xl">Exceptional chefs. Extraordinary experiences.</h1>
-            <div class="mt-10 grid items-end gap-10 lg:mt-14 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)]">
-                <div class="pb-4 lg:pb-section">
-                    <p class="max-w-prose text-lead">Every token and component used in the redesign. This page only exists when the site runs locally.</p>
-                    <x-ui.button href="#components" class="mt-8">Plan an evening</x-ui.button>
-                </div>
-                <x-ui.arch-image
-                    photo="prawn-curry-cutout"
-                    shape="none"
-                    ratio="natural"
-                    eager
-                    sizes="(min-width: 1024px) 55vw, 92vw"
-                    class="translate-y-[16%] justify-self-center drop-shadow-[0_28px_36px_rgb(42_21_38/0.28)] lg:justify-self-end"
-                />
-            </div>
-        </div>
-    </section>
+    {{-- Intro: the hero pattern. --}}
+    <x-ui.hero photo="prawn-curry-cutout" id="sg-title">
+        Exceptional chefs. Extraordinary experiences.
+        <x-slot:intro>Every token and component used in the redesign. This page only exists when the site runs locally.</x-slot:intro>
+        <x-slot:action><x-ui.button href="#components">Plan an evening</x-ui.button></x-slot:action>
+    </x-ui.hero>
 
     {{-- Colours --}}
     <x-ui.section tone="light" labelledby="sg-colours">
-        <x-ui.heading id="sg-colours" eyebrow="Tokens" size="md">Colour</x-ui.heading>
+        <x-ui.heading id="sg-colours" size="md">Colour</x-ui.heading>
         <ul class="mt-12 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-5">
             @foreach ($colours as $c)
                 <li class="tone-{{ $c['tone'] }} flex min-h-56 flex-col justify-between border border-line p-6">
@@ -77,7 +62,7 @@
 
     {{-- Type --}}
     <x-ui.section tone="white" labelledby="sg-type">
-        <x-ui.heading id="sg-type" eyebrow="Tokens" size="md">Type</x-ui.heading>
+        <x-ui.heading id="sg-type" size="md">Type</x-ui.heading>
         <div class="mt-12 space-y-12">
             <div>
                 <p class="eyebrow mb-3 text-muted">display-xl · Young Serif · 44px phone → 130px desktop</p>
@@ -114,7 +99,7 @@
 
     {{-- Buttons and links --}}
     <x-ui.section tone="light" labelledby="components" id="components">
-        <x-ui.heading id="sg-buttons" eyebrow="Components" size="md">Buttons</x-ui.heading>
+        <x-ui.heading id="sg-buttons" size="md">Buttons</x-ui.heading>
         <div class="mt-12 grid gap-6 lg:grid-cols-2">
             <div class="flex flex-wrap items-center gap-4 border border-line p-8">
                 <x-ui.button href="#">Plan an evening</x-ui.button>
@@ -132,7 +117,7 @@
 
     {{-- Images --}}
     <x-ui.section tone="blush" labelledby="sg-images">
-        <x-ui.heading id="sg-images" eyebrow="Components" size="md">Arched images</x-ui.heading>
+        <x-ui.heading id="sg-images" size="md">Arched images</x-ui.heading>
         <div class="mt-12 grid grid-cols-2 gap-6 lg:grid-cols-4">
             <x-ui.arch-image placeholder="Plated dish photo" />
             <x-ui.arch-image placeholder="Chef Olami portrait" shape="arch-sm" ratio="3/4" />
@@ -150,12 +135,12 @@
 
     {{-- Panels --}}
     <x-ui.section tone="light" labelledby="sg-panels">
-        <x-ui.heading id="sg-panels" eyebrow="Components" size="md">Colour panels</x-ui.heading>
+        <x-ui.heading id="sg-panels" size="md">Colour panels</x-ui.heading>
         <div class="mt-12 grid grid-cols-1 md:grid-cols-2">
-            <x-ui.panel tone="saffron" title="Private dining" href="#" cta="See private dining" photo="home-kitchen-cooking">Sample copy for the panel.</x-ui.panel>
-            <x-ui.panel tone="aubergine" title="Celebrations" href="#" cta="See celebrations">Sample copy for the panel.</x-ui.panel>
-            <x-ui.panel tone="blush" title="Villa residencies" href="#" cta="See villa stays">Sample copy for the panel.</x-ui.panel>
-            <x-ui.panel tone="ember" title="Private chef placement" href="#" cta="See placements" photo="salmon-quinoa-bowl">Sample copy for the panel.</x-ui.panel>
+            <x-ui.panel tone="saffron" title="Private dining" href="#" cta="See private dining" photo="home-kitchen-cooking">[PLACEHOLDER] Two short sentences about this experience, written with Chef Olami. About this long, so the layout can be judged with real copy.</x-ui.panel>
+            <x-ui.panel tone="aubergine" title="Celebrations" href="#" cta="See celebrations">[PLACEHOLDER] Two short sentences about this experience, written with Chef Olami. About this long, so the layout can be judged with real copy.</x-ui.panel>
+            <x-ui.panel tone="blush" title="Villa residencies" href="#" cta="See villa stays">[PLACEHOLDER] Two short sentences about this experience, written with Chef Olami. About this long, so the layout can be judged with real copy.</x-ui.panel>
+            <x-ui.panel tone="ember" title="Private chef placement" href="#" cta="See placements" photo="salmon-quinoa-bowl">[PLACEHOLDER] Two short sentences about this experience, written with Chef Olami. About this long, so the layout can be judged with real copy.</x-ui.panel>
         </div>
     </x-ui.section>
 
@@ -163,11 +148,11 @@
     <x-ui.section tone="white" labelledby="sg-dishes">
         <div data-filter-group>
             <div class="flex flex-col gap-8 lg:flex-row lg:items-end lg:justify-between">
-                <x-ui.heading id="sg-dishes" eyebrow="Components" size="md">Filter and dish cards</x-ui.heading>
+                <x-ui.heading id="sg-dishes" size="md">Filter and dish cards</x-ui.heading>
                 <x-ui.filter-pills label="Filter dishes by region" :options="$regions" />
             </div>
             <p data-filter-status class="sr-only" aria-live="polite"></p>
-            <ul data-filter-list class="mt-12 grid grid-cols-1 gap-x-6 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">
+            <ul data-filter-list tabindex="0" role="region" aria-label="Dishes, swipe or scroll sideways on phones" class="swipe-row mt-12 sm:grid sm:grid-cols-2 sm:gap-x-6 sm:gap-y-12 lg:grid-cols-3">
                 @foreach ($sampleDishes as $dish)
                     <x-ui.dish-card
                         :name="$dish['name']"
@@ -186,7 +171,7 @@
 
     {{-- Form fields --}}
     <x-ui.section tone="light" labelledby="sg-forms">
-        <x-ui.heading id="sg-forms" eyebrow="Components" size="md">Form fields</x-ui.heading>
+        <x-ui.heading id="sg-forms" size="md">Form fields</x-ui.heading>
         <form class="mt-12 grid max-w-3xl gap-6 sm:grid-cols-2" onsubmit="return false">
             <x-ui.field name="sg_name" label="Your name" required autocomplete="name" />
             <x-ui.field name="sg_email" label="Email" type="email" required autocomplete="email" value="not-an-email" error="Please enter an email address we can reply to." />
@@ -202,7 +187,7 @@
     {{-- FAQ --}}
     <x-ui.section tone="blush" labelledby="sg-faq">
         <div class="grid gap-12 lg:grid-cols-[1fr_1.4fr]">
-            <x-ui.heading id="sg-faq" eyebrow="Components" size="md">FAQ</x-ui.heading>
+            <x-ui.heading id="sg-faq" size="md">FAQ</x-ui.heading>
             <div>
                 <x-ui.faq-item question="Can you cook for allergies?" open>Sample answer. The real answers come from you in Stage 2.</x-ui.faq-item>
                 <x-ui.faq-item question="Which areas do you travel to?">Sample answer.</x-ui.faq-item>
@@ -213,7 +198,7 @@
 
     {{-- WhatsApp preview (fixed button uses the admin number when set) --}}
     <x-ui.section tone="aubergine" labelledby="sg-wa">
-        <x-ui.heading id="sg-wa" eyebrow="Components" size="md">WhatsApp button</x-ui.heading>
+        <x-ui.heading id="sg-wa" size="md">WhatsApp button</x-ui.heading>
         <p class="mt-6 max-w-prose text-lead text-muted-on-dark">Fixed to the corner on every page. It opens a chat that names the page being viewed, and is hidden until a WhatsApp number is set in admin. A sample number is used below.</p>
         <div class="relative mt-10 h-24">
             <x-ui.whatsapp-button number="+27000000000" page="Design system" class="!absolute !bottom-0 !left-0 !right-auto" />

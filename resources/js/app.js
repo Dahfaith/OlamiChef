@@ -87,6 +87,7 @@ function initMenu() {
         button.querySelector('[data-label]').textContent = open ? 'Close' : 'Menu';
         panel.dataset.open = String(open);
         document.documentElement.classList.toggle('overflow-hidden', open);
+        document.documentElement.classList.toggle('menu-open', open);
         document.querySelectorAll('main, body > footer').forEach((el) => {
             el.inert = open;
         });

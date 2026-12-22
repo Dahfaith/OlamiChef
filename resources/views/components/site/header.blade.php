@@ -1,6 +1,9 @@
 {{--
     Site header with desktop navigation and the mobile menu drawer.
     The drawer is hidden (visibility) when closed, so it is out of the tab order.
+    It sits outside <header> on purpose: the header's backdrop blur would
+    otherwise become the containing block for the fixed drawer and squeeze it
+    into the header's height.
 --}}
 @php
     $links = [
@@ -54,13 +57,14 @@
             </button>
         </div>
     </div>
+</header>
 
-    <div
+<div
         id="site-menu"
         data-open="false"
-        class="tone-aubergine invisible fixed inset-x-0 bottom-0 top-[4.5rem] z-[60] flex -translate-y-2 flex-col justify-between overflow-y-auto px-gutter pb-10 pt-6 opacity-0 transition-[opacity,transform,visibility] duration-250 ease-soft data-[open=true]:visible data-[open=true]:translate-y-0 data-[open=true]:opacity-100 lg:hidden"
+        class="tone-aubergine invisible fixed inset-x-0 bottom-0 top-[4.5rem] z-[60] flex -translate-y-2 flex-col justify-between overflow-y-auto overscroll-contain px-gutter pb-10 pt-6 opacity-0 transition-[opacity,transform,visibility] duration-250 ease-soft data-[open=true]:visible data-[open=true]:translate-y-0 data-[open=true]:opacity-100 lg:hidden"
     >
-        <nav aria-label="Main">
+        <nav aria-label="Main menu">
             <ul class="divide-y divide-line-on-dark">
                 @foreach ($links as $link)
                     <li>
@@ -73,4 +77,3 @@
         </nav>
         <x-ui.button :href="route('book')" variant="on-dark" class="mt-10 w-full">Plan an evening</x-ui.button>
     </div>
-</header>

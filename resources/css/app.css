@@ -87,6 +87,11 @@
         @apply bg-saffron text-aubergine;
     }
 
+    /* The open mobile menu covers the page; the WhatsApp button would sit on it. */
+    html.menu-open [data-whatsapp] {
+        display: none;
+    }
+
     [x-cloak], [hidden] {
         display: none !important;
     }
@@ -186,6 +191,31 @@
         animation-play-state: paused;
     }
 
+    /* Swipeable row on phones (below 640px): next card partly visible, snap
+       scrolling, edge to edge. From 640px up the list uses its own grid. */
+    @media (max-width: 639.98px) {
+        .swipe-row {
+            /* relative: absolutely positioned children (screen-reader text,
+               badges) are clipped by the row instead of widening the page. */
+            position: relative;
+            display: flex;
+            gap: 1rem;
+            overflow-x: auto;
+            overscroll-behavior-x: contain;
+            scroll-snap-type: x mandatory;
+            margin-inline: calc(-1 * theme('spacing.gutter'));
+            padding-inline: theme('spacing.gutter');
+            scroll-padding-inline: theme('spacing.gutter');
+            padding-bottom: 0.75rem;
+            scrollbar-width: thin;
+        }
+        .swipe-row > * {
+            position: relative;
+            flex: 0 0 82%;
+            scroll-snap-align: start;
+        }
+    }
+
     .filter-item {
         transition: opacity 250ms theme('transitionTimingFunction.soft'),
                     transform 250ms theme('transitionTimingFunction.soft');
@@ -216,5 +246,11 @@
     }
     .marquee-track [data-marquee-copy] {
         display: none;
+    }
+    .marquee-track > ul {
+        flex-shrink: 1;
+        flex-wrap: wrap;
+        justify-content: center;
+        row-gap: 0.5rem;
     }
 }

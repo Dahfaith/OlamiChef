@@ -17,6 +17,7 @@
 @if ($digits)
     <a
         href="https://wa.me/{{ $digits }}?text={{ rawurlencode($text) }}"
+        data-whatsapp
         target="_blank"
         rel="noopener noreferrer"
         {{ $attributes->class('fixed bottom-4 right-4 z-40 inline-flex min-h-14 items-center gap-3 rounded-full bg-aubergine py-2 pl-2 pr-5 font-semibold text-light shadow-[0_10px_30px_-10px_rgb(42_21_38/0.6)] transition-transform duration-250 ease-soft hover:-translate-y-0.5 sm:bottom-6 sm:right-6 tone-aubergine') }}

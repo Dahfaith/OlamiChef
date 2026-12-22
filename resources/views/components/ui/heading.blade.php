@@ -1,6 +1,8 @@
 {{--
-    Section heading: optional eyebrow, display title and intro.
-    <x-ui.heading id="dishes-title" eyebrow="On the menu" size="lg">
+    Section heading: display title and optional intro. No small-caps label above
+    public headings (removed in the redesign brief); region labels on dish cards
+    are the only small labels.
+    <x-ui.heading id="dishes-title" size="lg">
         Signature dishes
         <x-slot:intro>Cooked from what each region does best.</x-slot:intro>
     </x-ui.heading>
@@ -9,7 +11,6 @@
 @props([
     'level' => 2,
     'size' => 'lg',
-    'eyebrow' => null,
     'align' => 'left',
     'id' => null,
     'intro' => null,
@@ -25,9 +26,6 @@
     $centered = $align === 'center';
 @endphp
 <div {{ $attributes->class(['max-w-4xl', 'mx-auto text-center' => $centered]) }}>
-    @if ($eyebrow)
-        <p class="eyebrow mb-4">{{ $eyebrow }}</p>
-    @endif
     <{{ $tag }} @if ($id) id="{{ $id }}" @endif class="{{ $sizeClass }}">{{ $slot }}</{{ $tag }}>
     @if ($intro && trim($intro) !== '')
         <div @class(['mt-6 max-w-prose text-lead', 'mx-auto' => $centered])>{{ $intro }}</div>

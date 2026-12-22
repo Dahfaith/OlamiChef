@@ -15,6 +15,10 @@
  */
 
 return [
+    // Prawn photo: homepage hero only, and never named as a dish. It looks like
+    // gumbo, so never use it for "Durban-style prawn curry" (that dish keeps a
+    // placeholder). Samosas: dish card only. Stock photos throughout: never
+    // present people as Chef Olami, the team or clients, never in the events gallery.
     'prawn-curry-cutout' => [
         'file' => 'images/food/web/prawn-curry-cutout.png',
         'group' => 'prawn-curry-rice',
