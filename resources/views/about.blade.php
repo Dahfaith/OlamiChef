@@ -1,37 +1,69 @@
-@extends('layouts.app')
+{{--
+    About. The statement is the existing intro copy (admin: Content). The
+    story and steps are the homepage copy. Nothing here is invented: the
+    story section is hidden in production until its text is supplied.
+--}}
+@extends('layouts.site')
 
-@section('title', 'About Olami | Olami Chef Collective')
+@php
+    $paragraphs = fn ($text) => array_filter(preg_split('/\R{2,}/', trim((string) $text)));
+@endphp
+
+@section('title', 'About · Olami Chef Collective')
+@section('meta_description', \Illuminate\Support\Str::limit($statement ?: 'About Olami Chef Collective.', 155))
+@section('whatsapp_page', 'the about page')
 
 @section('content')
-<section class="py-14 px-5 sm:px-8 bg-sandstone border-b border-hairline">
-    <div class="mx-auto max-w-6xl space-y-6">
-        <span class="text-xs font-semibold uppercase tracking-widest text-gold">Our Story &amp; Philosophy</span>
-        <h1 class="text-4xl sm:text-5xl font-bold text-obsidian">About Olami Chef Collective</h1>
-        <p class="font-serif italic text-2xl sm:text-3xl text-obsidian/85 leading-relaxed max-w-4xl">
-            &ldquo;Olami Chef Collective is a premium culinary staffing and private dining collective, created under the Chef Olami brand to connect clients with talented, carefully selected chefs for exceptional culinary experiences.&rdquo;
-        </p>
-    </div>
-</section>
+    <x-ui.page-header tone="aubergine" title="About" />
 
-<section class="py-16 px-5 sm:px-8 bg-white">
-    <div class="mx-auto max-w-6xl grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
-        <div class="lg:col-span-5 flex justify-center p-10 bg-sandstone rounded-3xl border border-hairline">
-            <x-logo-primary variant="light" />
-        </div>
-        <div class="lg:col-span-7 space-y-5 text-base text-obsidian/80 leading-relaxed">
-            <h2 class="text-3xl font-bold text-obsidian">Elevated Private Dining, Rooted in South African Warmth</h2>
-            <p>
-                Founded to bridge the gap between restaurant-calibre gastronomy and the intimacy of private spaces, Olami Chef Collective curates culinary professionals who excel both at the pass and as gracious hosts in private homes, luxury villas, and bespoke event venues.
-            </p>
-            <p>
-                Every booking enquiry is personally reviewed by our team. Rather than automated matching, we take time to understand the nuances of your gathering—the atmosphere, dietary requirements, preferred culinary direction, and pace—before assigning a chef or culinary brigade suited to your occasion.
-            </p>
-            <div class="pt-3">
-                <a href="{{ route('book') }}" class="inline-flex items-center px-7 py-3.5 rounded-full bg-gold text-white text-sm font-semibold hover:bg-gold-light transition-colors">
-                    Book an Experience →
-                </a>
+    @if ($statement !== '')
+        <x-ui.section tone="light" labelledby="statement-title">
+            <h2 id="statement-title" class="sr-only">Who we are</h2>
+            <p class="max-w-3xl font-display text-2xl leading-snug lg:text-[2rem] lg:leading-[1.3]">{{ $statement }}</p>
+        </x-ui.section>
+    @endif
+
+    @if ($story['body'] !== '' || $drafts)
+        <x-ui.section tone="blush" labelledby="about-story-title">
+            <div @class(['grid gap-12 lg:items-start lg:gap-20', 'lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]' => $drafts])>
+                @if ($drafts)
+                    <x-ui.placeholder label="Portrait of Chef Olami (supplied by you)" class="aspect-[4/5] w-full max-w-[22rem] rounded-arch" />
+                @endif
+                <div>
+                    <h2 id="about-story-title" class="break-words text-display-md">
+                        {{ $story['title'] ?: ($drafts ? '[PLACEHOLDER] Heading for Chef Olami’s story' : 'Chef Olami') }}
+                    </h2>
+                    <div class="mt-8 max-w-prose space-y-5 text-lead">
+                        @if ($story['body'] !== '')
+                            @foreach ($paragraphs($story['body']) as $para)
+                                <p>{{ $para }}</p>
+                            @endforeach
+                        @else
+                            <p class="break-words">[PLACEHOLDER] Chef Olami’s story in two or three short paragraphs. To be supplied by you.</p>
+                        @endif
+                    </div>
+                    @if ($chefCount > 0)
+                        <a href="{{ route('chefs.index') }}" class="link mt-10 inline-flex min-h-tap items-center">Meet the chefs</a>
+                    @endif
+                </div>
             </div>
-        </div>
-    </div>
-</section>
+        </x-ui.section>
+    @endif
+
+    @if ($steps->isNotEmpty())
+        <x-ui.section tone="saffron" labelledby="about-steps-title">
+            <h2 id="about-steps-title" class="text-display-md">How we work</h2>
+            <ol class="mt-14 grid gap-12 md:grid-cols-3 md:gap-10">
+                @foreach ($steps as $i => $step)
+                    <li class="border-t-2 border-aubergine pt-8">
+                        <span aria-hidden="true" class="block font-display text-display-md">{{ $i + 1 }}</span>
+                        <h3 class="mt-6 text-display-sm"><span class="sr-only">Step {{ $i + 1 }}: </span>{{ $step['title'] }}</h3>
+                        <p class="mt-4 max-w-sm text-lead">{{ $step['body'] }}</p>
+                    </li>
+                @endforeach
+            </ol>
+        </x-ui.section>
+    @endif
+
+    <x-ui.enquiry-band />
 @endsection

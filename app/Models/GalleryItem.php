@@ -26,10 +26,25 @@ class GalleryItem extends Model
         'is_featured',
         'is_published',
         'display_order',
+        'chef_id',
+        'consent_confirmed_at',
+        'consent_confirmed_by',
     ];
 
     protected $casts = [
         'is_featured' => 'boolean',
         'is_published' => 'boolean',
+        'consent_confirmed_at' => 'datetime',
     ];
+
+    /** Published only; an admin preview (?preview=1) also shows drafts. */
+    public function scopeVisible(\Illuminate\Database\Eloquent\Builder $query): \Illuminate\Database\Eloquent\Builder
+    {
+        return \App\Support\Content::previewing() ? $query : $query->where('is_published', true);
+    }
+
+    public function isDraft(): bool
+    {
+        return ! $this->is_published;
+    }
 }

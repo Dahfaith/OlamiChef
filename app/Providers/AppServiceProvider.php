@@ -11,7 +11,8 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
-        //
+        // One instance per request, so the "no repeated photo" check is per page.
+        $this->app->scoped(\App\Support\Photos::class);
     }
 
     /**

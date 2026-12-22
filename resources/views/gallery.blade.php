@@ -1,52 +1,66 @@
-@extends('layouts.app')
+{{--
+    Gallery of real events only (never stock photos). With nothing published
+    the page is left out of menus and the sitemap (noindex) and offers an
+    enquiry. ?category= filters still work.
+--}}
+@extends('layouts.site')
 
-@section('title', 'Gallery | Olami Chef Collective')
+@section('title', 'Gallery · Olami Chef Collective')
+@section('meta_description', 'Photos from Olami Chef Collective evenings.')
+@section('whatsapp_page', 'the gallery')
+
+@unless ($hasPhotos)
+    @push('head')<meta name="robots" content="noindex">@endpush
+@endunless
 
 @section('content')
-<section class="py-14 px-5 sm:px-8 bg-sandstone border-b border-hairline">
-    <div class="mx-auto max-w-6xl space-y-4">
-        <span class="text-xs font-semibold uppercase tracking-widest text-gold">Visual Storytelling</span>
-        <h1 class="text-4xl sm:text-5xl font-bold text-obsidian">Editorial Gallery</h1>
-        <p class="text-base text-muted max-w-3xl leading-relaxed">
-            A curated look at our culinary presentations, intimate table settings, chefs at work, and luxury dining environments across South Africa.
-        </p>
-    </div>
-</section>
+    <x-ui.page-header tone="blush" title="Gallery" />
 
-<section class="py-14 px-5 sm:px-8 bg-white">
-    <div class="mx-auto max-w-6xl space-y-10">
-        <div class="flex flex-wrap gap-2 pb-6 border-b border-hairline">
-            <a href="{{ route('gallery') }}" class="px-4 py-2 rounded-full text-xs font-semibold border {{ $selectedCategory === 'all' ? 'bg-gold text-white border-gold' : 'border-hairline text-obsidian' }}">All</a>
-            @foreach($categories as $key => $label)
-                <a href="{{ route('gallery', ['category' => $key]) }}" class="px-4 py-2 rounded-full text-xs font-semibold border {{ $selectedCategory === $key ? 'bg-gold text-white border-gold' : 'border-hairline text-obsidian' }}">
-                    {{ $label }}
-                </a>
-            @endforeach
-        </div>
-
-        @if($items->isEmpty())
-            <div class="rounded-3xl border border-hairline bg-sandstone p-12 text-center max-w-3xl mx-auto space-y-3">
-                <h2 class="text-2xl font-bold text-obsidian">Editorial Portfolio Coming Soon</h2>
-                <p class="text-sm text-muted">Our culinary photography and event highlights are curated by our team and published via the Olami Admin Portal.</p>
-            </div>
-        @else
-            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-                @foreach($items as $item)
-                    <div class="rounded-2xl border border-hairline bg-white overflow-hidden shadow-sm">
-                        <div class="aspect-[4/3] relative bg-sandstone">
-                            <img src="{{ $item->image_url }}" alt="{{ $item->alt_text }}" class="w-full h-full object-cover" />
-                        </div>
-                        <div class="p-5">
-                            <p class="text-[11px] font-semibold uppercase tracking-wider text-gold mb-1">{{ $categories[$item->category] ?? $item->category }}</p>
-                            <h3 class="text-lg font-bold text-obsidian">{{ $item->title }}</h3>
-                            @if($item->caption)
-                                <p class="text-xs text-muted mt-1">{{ $item->caption }}</p>
-                            @endif
-                        </div>
-                    </div>
+    <x-ui.section tone="light" labelledby="gallery-title">
+        @if ($hasPhotos)
+            <h2 id="gallery-title" class="sr-only">Photos</h2>
+            @if ($categories->count() > 1)
+                <nav aria-label="Filter photos" class="mb-12 flex flex-wrap gap-3">
+                    <a href="{{ route('gallery') }}" class="pill" @if ($selectedCategory === 'all') aria-current="page" @endif>All</a>
+                    @foreach ($categories as $key => $label)
+                        <a href="{{ route('gallery', ['category' => $key]) }}" class="pill" @if ($selectedCategory === $key) aria-current="page" @endif>{{ $label }}</a>
+                    @endforeach
+                </nav>
+            @endif
+            @if ($items->isEmpty())
+                <p class="text-lead">No photos in this category yet. <a href="{{ route('gallery') }}" class="link">See all photos</a>.</p>
+            @else
+                <ul class="columns-1 gap-6 sm:columns-2 lg:columns-3">
+                    @foreach ($items as $item)
+                        <li class="mb-6 break-inside-avoid">
+                            <figure>
+                                <img src="{{ $item->image_url }}" alt="{{ $item->alt_text }}" loading="lazy" decoding="async"
+                                     @class(['w-full object-cover', 'rounded-arch' => $loop->index % 3 === 0])>
+                                @if (filled($item->caption) || filled($item->title))
+                                    <figcaption class="mt-3 text-sm text-muted">{{ $item->caption ?: $item->title }}</figcaption>
+                                @endif
+                            </figure>
+                        </li>
+                    @endforeach
+                </ul>
+            @endif
+        @elseif ($drafts)
+            <h2 id="gallery-title" class="sr-only">Photos</h2>
+            <ul class="columns-1 gap-6 sm:columns-2 lg:columns-3">
+                @foreach (['4/5', '1/1', '3/4', '1/1', '4/5', '3/4'] as $i => $ratio)
+                    <li class="mb-6 break-inside-avoid">
+                        <x-ui.placeholder label="Photo from a real Olami event" style="aspect-ratio: {{ $ratio }}" :class="$i % 3 === 0 ? 'rounded-arch' : ''" />
+                    </li>
                 @endforeach
-            </div>
+            </ul>
+        @else
+            <x-ui.empty-state id="gallery-title" title="Photos from our evenings are on their way">
+                <p>Tell us about your evening and we’ll show you what’s possible.</p>
+            </x-ui.empty-state>
         @endif
-    </div>
-</section>
+    </x-ui.section>
+
+    @if ($hasPhotos || $drafts)
+        <x-ui.enquiry-band />
+    @endif
 @endsection

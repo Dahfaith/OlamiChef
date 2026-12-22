@@ -1,84 +1,160 @@
 @extends('admin.layout')
 
-@section('title', 'Review Booking ' . $booking->reference_number)
+@section('title', 'Booking ' . $booking->reference_number)
+
+@php
+    use App\Models\Booking;
+    use App\Support\BookingForm;
+    use App\Support\Format;
+
+    $national = ltrim(preg_replace('/\D+/', '', (string) $booking->phone_number), '0');
+    $intl = preg_replace('/\D+/', '', (string) $booking->phone_country_code) . $national;
+    $tel = $national !== '' ? '+' . $intl : null;
+    $firstName = \Illuminate\Support\Str::before((string) $booking->full_name, ' ');
+    $wa = $tel ? 'https://wa.me/' . $intl . '?text=' . rawurlencode("Hi {$firstName}, this is Olami Chef Collective about your enquiry {$booking->reference_number}.") : null;
+    $mail = filled($booking->email)
+        ? 'mailto:' . $booking->email . '?subject=' . rawurlencode("Your Olami enquiry {$booking->reference_number}")
+        : null;
+    $answer = $booking->has_allergies;
+@endphp
 
 @section('content')
-<div class="flex items-center justify-between border-b border-slate-200 pb-5">
     <div>
-        <p class="font-mono text-xs text-[#F26422]">{{ $booking->reference_number }}</p>
-        <h1 class="text-3xl font-bold">{{ $booking->full_name }}</h1>
-    </div>
-    <a href="{{ route('admin.bookings.index') }}" class="text-xs font-semibold text-slate-600 hover:text-black">← Back to Bookings</a>
-</div>
-
-<div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
-    <div class="lg:col-span-7 space-y-6">
-        <div class="bg-white rounded-2xl border border-slate-200 p-6 grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm">
-            <div><span class="text-xs uppercase text-slate-500 block">Email</span>{{ $booking->email }}</div>
-            <div><span class="text-xs uppercase text-slate-500 block">Phone</span>{{ $booking->phone_country_code }} {{ $booking->phone_number }}</div>
-            <div><span class="text-xs uppercase text-slate-500 block">Experience</span>{{ $booking->service_name }}</div>
-            <div><span class="text-xs uppercase text-slate-500 block">Date &amp; Time</span>{{ $booking->preferred_date }} at {{ $booking->preferred_time }}</div>
-            <div><span class="text-xs uppercase text-slate-500 block">Location</span>{{ $booking->event_location }}</div>
-            <div><span class="text-xs uppercase text-slate-500 block">Guests</span>{{ $booking->guest_count }}</div>
-            <div class="sm:col-span-2"><span class="text-xs uppercase text-slate-500 block">Cuisine Preferences</span>{{ $booking->cuisine_preferences ?: 'None specified' }}</div>
-            <div class="sm:col-span-2"><span class="text-xs uppercase text-slate-500 block">Dietary Requirements</span>{{ $booking->dietary_requirements ?: 'None specified' }}</div>
-            <div class="sm:col-span-2"><span class="text-xs uppercase text-slate-500 block">Special Requests</span>{{ $booking->special_requests ?: 'None' }}</div>
-            <div class="sm:col-span-2"><span class="text-xs uppercase text-slate-500 block">Additional Info</span>{{ $booking->additional_info ?: 'None' }}</div>
+        <a href="{{ route('admin.bookings.index') }}" class="link inline-flex min-h-tap items-center">← All bookings</a>
+        <div class="mt-2 flex flex-wrap items-center gap-3">
+            <h1 class="adm-h1">{{ $booking->full_name }}</h1>
+            <x-admin.status :status="$booking->status" class="text-sm" />
         </div>
+        <p class="mt-2 font-mono text-sm text-muted">{{ $booking->reference_number }} · received {{ Format::dateTime($booking->created_at) }}</p>
+    </div>
 
-        <div class="bg-white rounded-2xl border border-slate-200 p-6 space-y-4">
-            <h2 class="text-lg font-bold">Booking History &amp; Internal Notes</h2>
-            @forelse($booking->notes as $note)
-                <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 text-xs space-y-1">
-                    <div class="flex justify-between text-slate-500">
-                        <span>{{ $note->author_email }}</span>
-                        <span>{{ $note->created_at->format('Y-m-d H:i') }}</span>
-                    </div>
-                    @if($note->status_change_to)
-                        <p class="font-mono text-[#F26422]">Status: {{ $note->status_change_from }} → {{ $note->status_change_to }}</p>
-                    @endif
-                    <p class="text-sm text-slate-800">{{ $note->note }}</p>
+    @if ($booking->isAnonymised())
+        <div class="rounded-2xl border-l-4 border-aubergine bg-white p-4">Guest details were removed on {{ Format::dateTime($booking->anonymised_at) }}.</div>
+    @else
+        {{-- Tap to call, email or WhatsApp --}}
+        <ul class="grid grid-cols-1 gap-3 sm:grid-cols-3" aria-label="Contact the guest">
+            @if ($tel)<li><a href="tel:{{ $tel }}" class="btn-primary w-full">Call {{ $booking->phone_country_code }} {{ $booking->phone_number }}</a></li>@endif
+            @if ($wa)<li><a href="{{ $wa }}" class="btn-secondary w-full" target="_blank" rel="noopener">WhatsApp<span class="sr-only"> (opens WhatsApp)</span></a></li>@endif
+            @if ($mail)<li><a href="{{ $mail }}" class="btn-secondary w-full break-all">Email {{ $booking->email }}</a></li>@endif
+        </ul>
+    @endif
+
+    <div class="grid gap-6 lg:grid-cols-[minmax(0,1fr)_22rem]">
+        <div class="min-w-0 space-y-6">
+            {{-- Allergies stand apart from dietary preferences, so they are never missed. --}}
+            @if ($answer === 'yes' || ($answer === null && filled($booking->allergies)))
+                <div class="rounded-3xl border-4 border-ember bg-white p-5 sm:p-6" role="note" aria-labelledby="allergy-title">
+                    <p id="allergy-title" class="flex items-center gap-2 font-display text-2xl text-ember">
+                        <svg class="h-6 w-6 shrink-0" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M8.5 2.6a1.7 1.7 0 0 1 3 0l6.3 11.6A1.7 1.7 0 0 1 16.3 17H3.7a1.7 1.7 0 0 1-1.5-2.6L8.5 2.6ZM10 7a1 1 0 0 0-1 1v3a1 1 0 1 0 2 0V8a1 1 0 0 0-1-1Zm0 8a1.2 1.2 0 1 0 0-2.4 1.2 1.2 0 0 0 0 2.4Z" clip-rule="evenodd"/></svg>
+                        Allergies
+                    </p>
+                    <p class="mt-3 whitespace-pre-line text-lg font-semibold">{{ $booking->allergies }}</p>
+                    <p class="mt-2 text-sm text-muted">Tell the chef before any menu is planned.@if ($answer === null) The guest was not asked the yes/no question (older form).@endif</p>
                 </div>
-            @empty
-                <p class="text-xs text-slate-500">No internal notes recorded yet.</p>
-            @endforelse
+            @elseif ($answer === 'no')
+                <div class="rounded-3xl border border-line bg-white p-5" aria-labelledby="allergy-title">
+                    <p id="allergy-title"><span class="font-semibold">Allergies:</span> Guest said none.</p>
+                </div>
+            @else
+                <div class="rounded-3xl border-2 border-saffron bg-white p-5" aria-labelledby="allergy-title">
+                    <p id="allergy-title"><span class="font-semibold">Allergies:</span> Not asked.</p>
+                    <p class="mt-1 text-sm text-muted">This booking was made before the form asked about allergies. Ask the guest before planning a menu.</p>
+                </div>
+            @endif
+
+            <section class="adm-card" aria-labelledby="answers-title">
+                <h2 id="answers-title" class="adm-h2">What the guest sent</h2>
+                @foreach (BookingForm::bookingSummary($booking, skip: ['allergies']) as $step => $rows)
+                    @continue($step === 4)
+                    <h3 class="mt-6 text-sm font-semibold uppercase tracking-wider text-muted">{{ BookingForm::stepName($step, ['service_slug' => $booking->service?->slug]) }}</h3>
+                    <dl class="mt-2 grid gap-x-6 gap-y-3 sm:grid-cols-2">
+                        @foreach ($rows as [$label, $value])
+                            <div @class(['sm:col-span-2' => mb_strlen($value) > 40])>
+                                <dt class="text-sm text-muted">{{ $label }}</dt>
+                                <dd class="whitespace-pre-line font-semibold">{{ $value }}</dd>
+                            </div>
+                        @endforeach
+                    </dl>
+                @endforeach
+                <dl class="mt-6 grid gap-x-6 gap-y-3 border-t border-line pt-5 sm:grid-cols-2">
+                    <div><dt class="text-sm text-muted">Email</dt><dd class="break-all font-semibold">{{ $booking->email ?: '—' }}</dd></div>
+                    <div><dt class="text-sm text-muted">Phone</dt><dd class="font-semibold">{{ trim($booking->phone_country_code . ' ' . $booking->phone_number) ?: '—' }}</dd></div>
+                    @if ($booking->preferredChef)
+                        <div><dt class="text-sm text-muted">Chef the guest asked for</dt><dd class="font-semibold">{{ $booking->preferredChef->name }}</dd></div>
+                    @endif
+                    @if ($booking->privacy_consented_at)
+                        <div><dt class="text-sm text-muted">Agreed to the use of their details</dt><dd class="font-semibold">{{ Format::dateTime($booking->privacy_consented_at) }}</dd></div>
+                    @endif
+                </dl>
+            </section>
+
+            <section class="adm-card" aria-labelledby="history-title">
+                <h2 id="history-title" class="adm-h2">Notes and history</h2>
+                <ol class="mt-4 space-y-3">
+                    @forelse ($booking->notes as $note)
+                        <li class="rounded-2xl bg-light p-4">
+                            <p class="flex flex-wrap justify-between gap-2 text-sm text-muted">
+                                <span>{{ $note->author_email }}</span>
+                                <time datetime="{{ $note->created_at->toIso8601String() }}">{{ Format::dateTime($note->created_at) }}</time>
+                            </p>
+                            @if ($note->status_change_to)
+                                <p class="mt-1 text-sm font-semibold">{{ Booking::statusLabel($note->status_change_from) }} → {{ Booking::statusLabel($note->status_change_to) }}</p>
+                            @endif
+                            <p class="mt-1 whitespace-pre-line">{{ $note->note }}</p>
+                        </li>
+                    @empty
+                        <li class="text-muted">No notes yet.</li>
+                    @endforelse
+                </ol>
+            </section>
         </div>
+
+        <aside class="space-y-6">
+            <form method="POST" action="{{ route('admin.bookings.update', $booking) }}" class="adm-card space-y-5" data-once aria-labelledby="manage-title">
+                @csrf
+                @method('PATCH')
+                <h2 id="manage-title" class="adm-h2">Update</h2>
+                <x-ui.field name="status" label="Status" type="select" required :options="Booking::STATUSES" :value="Booking::OLD_STATUSES[$booking->status] ?? $booking->status" placeholder="Choose a status" />
+                <x-ui.field name="assigned_chef_id" label="Assigned chef" type="select" :options="$chefs->mapWithKeys(fn ($c) => [$c->id => $c->name . ($c->is_published ? '' : ' (draft)')])->all()" :value="$booking->assigned_chef_id" placeholder="Not assigned" :optional="false" />
+                <x-ui.field name="note" label="Add a note" type="textarea" hint="Only the team sees notes." />
+                @if ($emailOn)
+                    <label class="adm-check" for="notify">
+                        <input type="checkbox" id="notify" name="notify" value="1">
+                        <span>Email the guest if the status changes</span>
+                    </label>
+                    <x-ui.button type="submit" class="w-full" data-busy-label="Saving…"><span data-label>Save</span></x-ui.button>
+                @else
+                    <x-ui.button type="submit" class="w-full" data-busy-label="Saving…"><span data-label>Save</span></x-ui.button>
+                    <p class="text-sm text-muted">Email is off, so the guest is not emailed. Let them know by phone or WhatsApp.</p>
+                @endif
+            </form>
+
+            <section class="adm-card space-y-4" aria-labelledby="remove-title">
+                <h2 id="remove-title" class="adm-h2">Remove details</h2>
+                @unless ($booking->isAnonymised())
+                    <details>
+                        <summary class="btn-secondary btn-sm cursor-pointer list-none [&::-webkit-details-marker]:hidden">Anonymise…</summary>
+                        <form method="POST" action="{{ route('admin.bookings.anonymise', $booking) }}" class="mt-3 space-y-3" data-once>
+                            @csrf
+                            <p class="text-sm">Removes the guest’s name, email, phone, address, dietary and allergy details, and the words of every note. The booking stays in your counts.</p>
+                            <x-ui.field name="confirm_reference" id="anon-ref" label="Type the reference to confirm" :hint="$booking->reference_number" autocomplete="off" required :error="$errors->anonymise->first('confirm_reference')" />
+                            <label class="adm-check" for="anon-ok"><input type="checkbox" id="anon-ok" name="understood" value="1" required><span>I understand this can’t be undone.</span></label>
+                            <button type="submit" class="btn-danger btn-sm">Anonymise this booking</button>
+                        </form>
+                    </details>
+                @endunless
+                <details>
+                    <summary class="btn-danger btn-sm cursor-pointer list-none [&::-webkit-details-marker]:hidden">Delete…</summary>
+                    <form method="POST" action="{{ route('admin.bookings.destroy', $booking) }}" class="mt-3 space-y-3" data-once>
+                        @csrf
+                        @method('DELETE')
+                        <p class="text-sm">Deletes the booking and its notes for good. It disappears from your counts.</p>
+                        <x-ui.field name="confirm_reference" id="del-ref" label="Type the reference to confirm" :hint="$booking->reference_number" autocomplete="off" required :error="$errors->delete->first('confirm_reference')" />
+                        <label class="adm-check" for="del-ok"><input type="checkbox" id="del-ok" name="understood" value="1" required><span>I understand this can’t be undone.</span></label>
+                        <button type="submit" class="btn-danger btn-sm">Delete this booking</button>
+                    </form>
+                </details>
+            </section>
+        </aside>
     </div>
-
-    <div class="lg:col-span-5">
-        <form method="POST" action="{{ route('admin.bookings.update', $booking) }}" class="bg-white rounded-2xl border border-slate-200 p-6 space-y-5">
-            @csrf
-            @method('PATCH')
-            <h2 class="text-lg font-bold">Owner Review &amp; Assignment</h2>
-
-            <div>
-                <label class="block text-xs uppercase text-slate-500 mb-1.5">Booking Status</label>
-                <select name="status" class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm">
-                    @foreach(\App\Models\Booking::STATUSES as $key => $label)
-                        <option value="{{ $key }}" {{ $booking->status === $key ? 'selected' : '' }}>{{ $label }}</option>
-                    @endforeach
-                </select>
-            </div>
-
-            <div>
-                <label class="block text-xs uppercase text-slate-500 mb-1.5">Assign Chef Manually</label>
-                <select name="assigned_chef_id" class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm">
-                    <option value="">Unassigned</option>
-                    @foreach($chefs as $chef)
-                        <option value="{{ $chef->id }}" {{ $booking->assigned_chef_id === $chef->id ? 'selected' : '' }}>{{ $chef->name }}</option>
-                    @endforeach
-                </select>
-            </div>
-
-            <div>
-                <label class="block text-xs uppercase text-slate-500 mb-1.5">Internal Administrative Note</label>
-                <textarea name="note" rows="3" placeholder="Add review or chef assignment note..." class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm"></textarea>
-            </div>
-
-            <button type="submit" class="w-full py-3 rounded-full bg-[#F26422] text-white text-sm font-semibold hover:bg-[#FF7E42]">
-                Save &amp; Notify Client (if status changed)
-            </button>
-        </form>
-    </div>
-</div>
 @endsection

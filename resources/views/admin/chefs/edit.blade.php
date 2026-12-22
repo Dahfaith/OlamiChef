@@ -1,67 +1,58 @@
 @extends('admin.layout')
 
-@section('title', 'Edit Chef — ' . $chef->name)
+@php $isNew = ! $chef->exists; @endphp
+
+@section('title', $isNew ? 'Add a chef' : 'Edit ' . $chef->name)
 
 @section('content')
-<div class="flex items-center justify-between border-b border-slate-200 pb-5">
     <div>
-        <p class="text-xs uppercase tracking-widest text-[#F26422] font-semibold">Culinary Roster</p>
-        <h1 class="text-3xl font-bold">Edit {{ $chef->name }}</h1>
-    </div>
-    <a href="{{ route('admin.chefs.index') }}" class="text-xs font-semibold text-slate-600 hover:text-black">← Back to Chefs</a>
-</div>
-
-<form method="POST" action="{{ route('admin.chefs.update', $chef) }}" enctype="multipart/form-data" class="bg-white rounded-2xl border border-slate-200 p-6 sm:p-8 space-y-5">
-    @csrf
-    @method('PATCH')
-
-    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-        <div>
-            <label class="block text-xs uppercase text-slate-500 mb-1">Chef Name *</label>
-            <input type="text" name="name" required value="{{ old('name', $chef->name) }}" class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm">
-        </div>
-        <div>
-            <label class="block text-xs uppercase text-slate-500 mb-1">Title / Role *</label>
-            <input type="text" name="title" required value="{{ old('title', $chef->title) }}" class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm">
-        </div>
-        <div>
-            <label class="block text-xs uppercase text-slate-500 mb-1">Years Experience *</label>
-            <input type="number" name="experience_years" min="0" required value="{{ old('experience_years', $chef->experience_years) }}" class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm">
-        </div>
-        <div>
-            <label class="block text-xs uppercase text-slate-500 mb-1">Replace Photo</label>
-            <input type="file" name="photo" accept="image/*" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm">
-        </div>
-        <div>
-            <label class="block text-xs uppercase text-slate-500 mb-1">Specialties (comma separated)</label>
-            <input type="text" name="specialties" value="{{ old('specialties', implode(', ', $chef->specialties ?? [])) }}" class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm">
-        </div>
-        <div>
-            <label class="block text-xs uppercase text-slate-500 mb-1">Cuisine Expertise (comma separated)</label>
-            <input type="text" name="cuisine_expertise" value="{{ old('cuisine_expertise', implode(', ', $chef->cuisine_expertise ?? [])) }}" class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm">
+        <a href="{{ route('admin.chefs.index') }}" class="link inline-flex min-h-tap items-center">← Chefs</a>
+        <div class="mt-2 flex flex-wrap items-center gap-3">
+            <h1 class="adm-h1">{{ $isNew ? 'Add a chef' : $chef->name }}</h1>
+            @unless ($isNew)<x-admin.state :approved="$chef->is_published" />@endunless
         </div>
     </div>
 
-    <div>
-        <label class="block text-xs uppercase text-slate-500 mb-1">Biography *</label>
-        <textarea name="bio" rows="4" required class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm">{{ old('bio', $chef->bio) }}</textarea>
-    </div>
+    <form method="POST" action="{{ $isNew ? route('admin.chefs.store') : route('admin.chefs.update', $chef) }}" enctype="multipart/form-data" class="adm-card max-w-3xl space-y-6" data-once>
+        @csrf
+        @unless ($isNew) @method('PATCH') @endunless
 
-    <div>
-        <label class="block text-xs uppercase text-slate-500 mb-1">Professional Background</label>
-        <textarea name="background" rows="3" class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm">{{ old('background', $chef->background) }}</textarea>
-    </div>
+        <div class="grid gap-6 sm:grid-cols-2">
+            <x-ui.field name="name" label="Name" required :value="$chef->name" />
+            <x-ui.field name="title" label="Role" required :value="$chef->title" hint="e.g. Head chef" />
+        </div>
+        <x-ui.field name="bio" label="About" type="textarea" required :value="$chef->bio" rows="6" />
+        <x-ui.field name="background" label="Training and background" type="textarea" :value="$chef->background" />
+        <div class="grid gap-6 sm:grid-cols-2">
+            <x-ui.field name="specialties" label="Specialities" :value="implode(', ', $chef->specialties ?? [])" hint="Separate with commas." />
+            <x-ui.field name="cuisine_expertise" label="Cuisines" :value="implode(', ', $chef->cuisine_expertise ?? [])" hint="Separate with commas. Used for the filter on the Chefs page." />
+            <x-ui.field name="experience_years" label="Years of experience" type="number" min="0" max="70" :value="$chef->experience_years" />
+            <x-ui.field name="region" label="Region" type="select" :options="config('olami.regions')" :value="$chef->region" placeholder="No region" />
+            <x-ui.field name="display_order" label="Order on the page" type="number" min="0" :value="$chef->display_order" hint="Lower numbers come first." />
+        </div>
 
-    <div class="flex flex-wrap items-center gap-6 text-xs font-semibold pt-2">
-        <label class="inline-flex items-center gap-2">
-            <input type="checkbox" name="is_published" value="1" {{ $chef->is_published ? 'checked' : '' }}> Published
+        @if ($chef->photo_url)
+            <img src="{{ $chef->photo_url }}" alt="Current photo of {{ $chef->name }}" class="h-48 w-40 rounded-t-full object-cover">
+        @endif
+        <x-ui.field name="photo" label="Portrait" type="file" accept="image/jpeg,image/png,image/webp"
+            hint="A real photo of this chef, used with their agreement. It is compressed and location data is removed." />
+
+        <label class="adm-check" for="is_featured">
+            <input type="checkbox" id="is_featured" name="is_featured" value="1" @checked(old('is_featured', $chef->is_featured))>
+            <span>Feature on the homepage</span>
         </label>
-        <label class="inline-flex items-center gap-2">
-            <input type="checkbox" name="is_featured" value="1" {{ $chef->is_featured ? 'checked' : '' }}> Featured on Homepage
-        </label>
-        <button type="submit" class="ml-auto px-7 py-3 rounded-full bg-[#F26422] text-white text-xs font-semibold hover:bg-[#FF7E42]">
-            Save Chef Profile
-        </button>
-    </div>
-</form>
+
+        <x-admin.status-choice :value="$chef->is_published ? 'approved' : 'draft'" />
+
+        <div class="flex flex-col gap-3 sm:flex-row">
+            <x-ui.button type="submit" data-busy-label="Saving…"><span data-label>Save</span></x-ui.button>
+            @unless ($isNew)
+                <x-ui.button :href="route('chefs.show', [$chef->slug, 'preview' => 1])" variant="secondary" target="_blank" rel="noopener">Preview<span class="sr-only"> (opens in a new tab)</span></x-ui.button>
+            @endunless
+        </div>
+    </form>
+
+    @unless ($isNew)
+        <x-admin.confirm-delete :action="route('admin.chefs.destroy', $chef)" label="Delete this chef" note="Their profile and photo are removed. Menus and photos linked to them are kept." />
+    @endunless
 @endsection

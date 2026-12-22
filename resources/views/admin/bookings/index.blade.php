@@ -1,75 +1,128 @@
 @extends('admin.layout')
 
-@section('title', 'Booking Management')
+@section('title', 'Bookings')
+
+@php
+    use App\Models\Booking;
+    use App\Support\Format;
+    $active = collect($filters)->except('sort')->filter(fn ($v, $k) => $v !== '' && $v !== 'all')->isNotEmpty();
+@endphp
 
 @section('content')
-<div class="border-b border-slate-200 pb-5">
-    <p class="text-xs uppercase tracking-widest text-[#F26422] font-semibold">Enquiry Workflow</p>
-    <h1 class="text-3xl font-bold">Booking Management</h1>
-</div>
-
-<form method="GET" action="{{ route('admin.bookings.index') }}" class="flex flex-wrap gap-3 items-center justify-between">
-    <input type="text" name="search" value="{{ $search }}" placeholder="Search reference, name, email, location..." class="w-full sm:w-80 rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm">
-    <div class="flex flex-wrap gap-2">
-        <select name="status" class="rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm">
-            <option value="all" {{ $status === 'all' ? 'selected' : '' }}>All Statuses</option>
-            @foreach(\App\Models\Booking::STATUSES as $key => $label)
-                <option value="{{ $key }}" {{ $status === $key ? 'selected' : '' }}>{{ $label }}</option>
-            @endforeach
-        </select>
-        <button type="submit" class="px-5 py-2.5 rounded-xl bg-[#18181B] text-white text-xs font-semibold">Filter</button>
-        <a href="{{ route('admin.bookings.export', ['status' => $status, 'search' => $search]) }}" class="px-5 py-2.5 rounded-xl border border-slate-300 bg-white text-slate-800 text-xs font-semibold hover:border-[#F26422]">Export CSV</a>
-    </div>
-</form>
-
-<div class="bg-white rounded-2xl border border-slate-200 overflow-hidden">
-    @if($bookings->isEmpty())
-        <div class="p-12 text-center text-sm text-slate-500">No booking requests found.</div>
-    @else
-        <div class="overflow-x-auto">
-            <table class="w-full text-left text-sm">
-                <thead class="bg-slate-50 text-xs uppercase text-slate-500 border-b border-slate-200">
-                    <tr>
-                        <th class="px-5 py-3">Reference</th>
-                        <th class="px-5 py-3">Client</th>
-                        <th class="px-5 py-3">Service</th>
-                        <th class="px-5 py-3">Date &amp; Location</th>
-                        <th class="px-5 py-3">Status</th>
-                        <th class="px-5 py-3 text-right">Action</th>
-                    </tr>
-                </thead>
-                <tbody class="divide-y divide-slate-100">
-                    @foreach($bookings as $booking)
-                        <tr>
-                            <td class="px-5 py-4 font-mono text-xs">{{ $booking->reference_number }}</td>
-                            <td class="px-5 py-4">
-                                <div class="font-semibold">{{ $booking->full_name }}</div>
-                                <div class="text-xs text-slate-500">{{ $booking->email }}</div>
-                            </td>
-                            <td class="px-5 py-4">
-                                <div>{{ $booking->service_name }}</div>
-                                <div class="text-xs text-slate-500">{{ $booking->guest_count }} guests</div>
-                            </td>
-                            <td class="px-5 py-4">
-                                <div>{{ $booking->preferred_date }} · {{ $booking->preferred_time }}</div>
-                                <div class="text-xs text-slate-500">{{ $booking->event_location }}</div>
-                            </td>
-                            <td class="px-5 py-4">
-                                <span class="px-2.5 py-1 rounded-full text-xs font-semibold bg-slate-100">
-                                    {{ \App\Models\Booking::STATUSES[$booking->status] ?? $booking->status }}
-                                </span>
-                            </td>
-                            <td class="px-5 py-4 text-right">
-                                <a href="{{ route('admin.bookings.show', $booking) }}" class="px-4 py-1.5 rounded-full border border-slate-300 text-xs font-semibold hover:border-[#F26422] hover:text-[#F26422]">
-                                    Review
-                                </a>
-                            </td>
-                        </tr>
-                    @endforeach
-                </tbody>
-            </table>
+    <div class="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+        <div>
+            <h1 class="adm-h1">Bookings</h1>
+            <p class="mt-2 text-muted">
+                @if ($counts['new'] ?? 0)
+                    <a href="{{ route('admin.bookings.index', ['status' => 'new']) }}" class="adm-badge bg-saffron text-aubergine text-sm">{{ $counts['new'] }} new</a>
+                @else
+                    No new bookings.
+                @endif
+                {{ $counts->sum() }} in all.
+            </p>
         </div>
-        <div class="p-4 border-t border-slate-200">{{ $bookings->links() }}</div>
-    @endif
-</div>
+    </div>
+
+    {{-- Status tabs --}}
+    <nav aria-label="Filter by status" class="-mx-4 overflow-x-auto px-4">
+        <ul class="flex gap-2">
+            @foreach (['all' => 'All'] + Booking::STATUSES as $key => $label)
+                <li>
+                    <a href="{{ route('admin.bookings.index', array_merge(request()->except('page', 'status'), ['status' => $key])) }}"
+                       class="pill whitespace-nowrap" @if ($filters['status'] === $key) aria-current="page" @endif>
+                        {{ $label }} <span class="ml-1 opacity-80">{{ $key === 'all' ? $counts->sum() : ($counts[$key] ?? 0) }}</span>
+                    </a>
+                </li>
+            @endforeach
+        </ul>
+    </nav>
+
+    <form method="GET" action="{{ route('admin.bookings.index') }}" class="adm-card space-y-4" role="search" aria-label="Search bookings">
+        <input type="hidden" name="status" value="{{ $filters['status'] }}">
+        <div class="grid gap-4 md:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
+            <x-ui.field name="q" label="Search" type="search" :value="$filters['q']" placeholder="Reference, name, email, phone or place" :optional="false" />
+            <x-ui.field name="sort" label="Order" type="select" :options="['newest' => 'Newest first', 'event' => 'By event date']" :value="$filters['sort']" placeholder="Newest first" :optional="false" />
+        </div>
+        <details @if ($filters['service'] || $filters['chef'] || $filters['from'] || $filters['to']) open @endif>
+            <summary class="inline-flex min-h-tap cursor-pointer items-center font-semibold underline underline-offset-4">More filters</summary>
+            <div class="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+                <x-ui.field name="service" label="Experience" type="select" :options="$services->pluck('title', 'id')->all()" :value="$filters['service']" placeholder="All experiences" :optional="false" />
+                <x-ui.field name="chef" label="Chef" type="select" :options="['none' => 'Not assigned yet'] + $chefs->pluck('name', 'id')->all()" :value="$filters['chef']" placeholder="Any chef" :optional="false" />
+                <x-ui.field name="from" label="Event from" type="date" :value="$filters['from']" :optional="false" />
+                <x-ui.field name="to" label="Event to" type="date" :value="$filters['to']" :optional="false" />
+            </div>
+        </details>
+        <div class="flex flex-wrap gap-3">
+            <x-ui.button type="submit" size="sm">Search</x-ui.button>
+            @if ($active)
+                <x-ui.button :href="route('admin.bookings.index')" variant="secondary" size="sm">Clear</x-ui.button>
+            @endif
+        </div>
+    </form>
+
+    <section aria-labelledby="results-title">
+        <h2 id="results-title" class="sr-only">Results</h2>
+        <p class="text-sm text-muted" role="status">{{ $bookings->total() }} {{ $bookings->total() === 1 ? 'booking' : 'bookings' }}{{ $active ? ' match' : '' }}.</p>
+
+        @if ($bookings->isEmpty())
+            <div class="adm-card mt-3"><p>No bookings {{ $active ? 'match these filters' : 'yet' }}.</p></div>
+        @else
+            {{-- Phones: cards --}}
+            <ul class="mt-3 space-y-3 md:hidden">
+                @foreach ($bookings as $b)
+                    <li>
+                        <a href="{{ route('admin.bookings.show', $b) }}" class="block rounded-3xl border border-line bg-white p-4 hover:border-aubergine">
+                            <span class="flex items-start justify-between gap-3">
+                                <span class="font-semibold">{{ $b->full_name }}</span>
+                                <x-admin.status :status="$b->status" />
+                            </span>
+                            <span class="mt-1 block text-sm">{{ $b->service_name }}</span>
+                            <span class="block text-sm text-muted">{{ Format::eventDate($b->getRawOriginal('preferred_date')) }} · {{ $b->guest_count }} {{ $b->guest_count == 1 ? 'guest' : 'guests' }} · {{ $b->assignedChef?->name ?? 'No chef' }}</span>
+                            <span class="mt-1 block font-mono text-xs text-muted">{{ $b->reference_number }}</span>
+                        </a>
+                    </li>
+                @endforeach
+            </ul>
+
+            {{-- Larger screens: table --}}
+            <div class="adm-card mt-3 hidden overflow-x-auto p-0 sm:p-0 md:block">
+                <table class="adm-table">
+                    <thead>
+                        <tr><th scope="col">Guest</th><th scope="col">Experience</th><th scope="col">Event date</th><th scope="col">Guests</th><th scope="col">Chef</th><th scope="col">Status</th><th scope="col">Received</th></tr>
+                    </thead>
+                    <tbody>
+                        @foreach ($bookings as $b)
+                            <tr class="hover:bg-light">
+                                <td>
+                                    <a href="{{ route('admin.bookings.show', $b) }}" class="font-semibold underline-offset-4 hover:underline">{{ $b->full_name }}</a>
+                                    <span class="block font-mono text-xs text-muted">{{ $b->reference_number }}</span>
+                                </td>
+                                <td>{{ $b->service_name }}</td>
+                                <td class="whitespace-nowrap">{{ Format::eventDate($b->getRawOriginal('preferred_date')) }}</td>
+                                <td>{{ $b->guest_count }}</td>
+                                <td>{{ $b->assignedChef?->name ?? '—' }}</td>
+                                <td><x-admin.status :status="$b->status" /></td>
+                                <td class="whitespace-nowrap text-muted">{{ Format::date($b->created_at) }}</td>
+                            </tr>
+                        @endforeach
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="mt-4">{{ $bookings->links('admin.partials.pagination') }}</div>
+        @endif
+    </section>
+
+    <form method="GET" action="{{ route('admin.bookings.export') }}" class="adm-card space-y-4" aria-labelledby="export-title">
+        <h2 id="export-title" class="adm-h2">Download as a spreadsheet (CSV)</h2>
+        <p class="text-muted">Downloads the bookings shown above (all pages). Each download is recorded.</p>
+        @foreach ($filters as $k => $v)
+            @if ($v !== '' && $v !== 'all')<input type="hidden" name="{{ $k }}" value="{{ $v }}">@endif
+        @endforeach
+        <label class="adm-check" for="include_allergies">
+            <input type="checkbox" id="include_allergies" name="include_allergies" value="1">
+            <span><span class="font-semibold">Include allergies</span><span class="block text-sm text-muted">Health information. Only include it if the person receiving the file needs it, and delete the file when done.</span></span>
+        </label>
+        <x-ui.button type="submit" variant="secondary" size="sm">Download CSV</x-ui.button>
+    </form>
 @endsection

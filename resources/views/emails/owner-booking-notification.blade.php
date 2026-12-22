@@ -5,9 +5,9 @@
         <p style="font-size: 13px; margin: 4px 0;"><strong>Service:</strong> {{ $booking->service_name }}</p>
         <p style="font-size: 13px; margin: 4px 0;"><strong>Client Email:</strong> {{ $booking->email }}</p>
         <p style="font-size: 13px; margin: 4px 0;"><strong>Phone:</strong> {{ $booking->phone_country_code }} {{ $booking->phone_number }}</p>
-        <p style="font-size: 13px; margin: 4px 0;"><strong>Date &amp; Time:</strong> {{ $booking->preferred_date }} at {{ $booking->preferred_time }}</p>
-        <p style="font-size: 13px; margin: 4px 0;"><strong>Location:</strong> {{ $booking->event_location }}</p>
-        <p style="font-size: 13px; margin: 4px 0;"><strong>Guests:</strong> {{ $booking->guest_count }}</p>
+            @foreach (collect(\App\Support\BookingForm::bookingSummary($booking, contact: true))->only([2, 3])->flatten(1) as [$label, $value])
+            <p style="font-size: 13px; margin: 4px 0;"><strong>{{ $label }}:</strong> {{ $value }}</p>
+            @endforeach
         <div style="margin-top: 20px;">
             <a href="{{ route('admin.bookings.index') }}" style="display: inline-block; background: #F26422; color: #FFFFFF; text-decoration: none; padding: 12px 24px; border-radius: 999px; font-size: 12px; font-weight: bold;">
                 Review in Admin Dashboard

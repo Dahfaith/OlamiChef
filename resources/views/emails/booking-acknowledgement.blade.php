@@ -9,9 +9,10 @@
         <div style="background: #F4F7F9; border-left: 4px solid #F26422; padding: 16px; margin: 20px 0; font-family: sans-serif; font-size: 13px;">
             <p style="margin: 0 0 6px;"><strong>Reference Number:</strong> {{ $booking->reference_number }}</p>
             <p style="margin: 0 0 6px;"><strong>Experience:</strong> {{ $booking->service_name }}</p>
-            <p style="margin: 0 0 6px;"><strong>Date &amp; Time:</strong> {{ $booking->preferred_date }} at {{ $booking->preferred_time }}</p>
+            @foreach (collect(\App\Support\BookingForm::bookingSummary($booking, contact: false))->only([2, 3])->flatten(1) as [$label, $value])
+            <p style="margin: 0 0 6px;"><strong>{{ $label }}:</strong> {{ $value }}</p>
+            @endforeach
             <p style="margin: 0 0 6px;"><strong>Location:</strong> {{ $booking->event_location }}</p>
-            <p style="margin: 0;"><strong>Guests:</strong> {{ $booking->guest_count }}</p>
         </div>
         <p style="font-family: sans-serif; font-size: 12px; color: #64748B;">
             <strong>Please note:</strong> This acknowledgement confirms receipt of your enquiry only and does not constitute a confirmed reservation. All bookings are subject to manual owner review and formal approval.

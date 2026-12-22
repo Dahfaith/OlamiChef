@@ -1,0 +1,57 @@
+{
+    "prawn-curry-rice": {
+        "width": 900,
+        "height": 609,
+        "webp": {
+            "480": "images/food/web/prawn-curry-rice-480.webp",
+            "720": "images/food/web/prawn-curry-rice-720.webp",
+            "900": "images/food/web/prawn-curry-rice-900.webp"
+        }
+    },
+    "samosas-green-chilli": {
+        "width": 900,
+        "height": 600,
+        "webp": {
+            "480": "images/food/web/samosas-green-chilli-480.webp",
+            "720": "images/food/web/samosas-green-chilli-720.webp",
+            "900": "images/food/web/samosas-green-chilli-900.webp"
+        }
+    },
+    "grilled-ribs-board": {
+        "width": 900,
+        "height": 601,
+        "webp": {
+            "480": "images/food/web/grilled-ribs-board-480.webp",
+            "720": "images/food/web/grilled-ribs-board-720.webp",
+            "900": "images/food/web/grilled-ribs-board-900.webp"
+        }
+    },
+    "salmon-quinoa-bowl": {
+        "width": 900,
+        "height": 600,
+        "webp": {
+            "480": "images/food/web/salmon-quinoa-bowl-480.webp",
+            "720": "images/food/web/salmon-quinoa-bowl-720.webp",
+            "900": "images/food/web/salmon-quinoa-bowl-900.webp"
+        }
+    },
+    "home-kitchen-cooking": {
+        "width": 1100,
+        "height": 733,
+        "webp": {
+            "480": "images/food/web/home-kitchen-cooking-480.webp",
+            "720": "images/food/web/home-kitchen-cooking-720.webp",
+            "1100": "images/food/web/home-kitchen-cooking-1100.webp"
+        }
+    },
+    "prawn-curry-cutout": {
+        "width": 785,
+        "height": 444,
+        "webp": {
+            "480": "images/food/web/prawn-curry-cutout-480.webp",
+            "720": "images/food/web/prawn-curry-cutout-720.webp",
+            "785": "images/food/web/prawn-curry-cutout-785.webp"
+        },
+        "png": "images/food/web/prawn-curry-cutout.png"
+    }
+}

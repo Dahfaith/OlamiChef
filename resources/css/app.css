@@ -1,3 +1,322 @@
+/* ---------------------------------------------------------------------------
+   Fonts (self-hosted from @fontsource, latin + latin-ext only)
+--------------------------------------------------------------------------- */
+@font-face {
+    font-family: 'Young Serif';
+    font-style: normal;
+    font-weight: 400;
+    font-display: swap;
+    src: url('../../node_modules/@fontsource/young-serif/files/young-serif-latin-400-normal.woff2') format('woff2');
+    unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+    font-family: 'Young Serif';
+    font-style: normal;
+    font-weight: 400;
+    font-display: swap;
+    src: url('../../node_modules/@fontsource/young-serif/files/young-serif-latin-ext-400-normal.woff2') format('woff2');
+    unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+    font-family: 'Instrument Sans Variable';
+    font-style: normal;
+    font-weight: 400 700;
+    font-display: swap;
+    src: url('../../node_modules/@fontsource-variable/instrument-sans/files/instrument-sans-latin-wght-normal.woff2') format('woff2-variations');
+    unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+    font-family: 'Instrument Sans Variable';
+    font-style: normal;
+    font-weight: 400 700;
+    font-display: swap;
+    src: url('../../node_modules/@fontsource-variable/instrument-sans/files/instrument-sans-latin-ext-wght-normal.woff2') format('woff2-variations');
+    unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+/* ---------------------------------------------------------------------------
+   Base
+--------------------------------------------------------------------------- */
+@layer base {
+    :root {
+        --focus-ring: theme('colors.aubergine.DEFAULT');
+        --marquee-duration: 60s;
+    }
+
+    html {
+        -webkit-text-size-adjust: 100%;
+        scroll-padding-top: 6rem;
+    }
+
+    body {
+        @apply bg-light font-sans text-base text-aubergine antialiased;
+        overflow-x: clip;
+    }
+
+    h1, h2, h3, .font-display {
+        font-family: theme('fontFamily.display');
+        font-weight: 400;
+        text-wrap: balance;
+    }
+
+    p {
+        text-wrap: pretty;
+    }
+
+    img {
+        @apply h-auto max-w-full;
+    }
+
+    /* Dark surfaces switch the focus ring to saffron so it stays visible. */
+    .tone-aubergine,
+    .tone-ember {
+        --focus-ring: theme('colors.saffron.DEFAULT');
+    }
+
+    :focus-visible {
+        outline: 3px solid var(--focus-ring);
+        outline-offset: 3px;
+        border-radius: 4px;
+    }
+
+    ::selection {
+        @apply bg-saffron text-aubergine;
+    }
+
+    /* The open mobile menu covers the page; the WhatsApp button would sit on it. */
+    html.menu-open [data-whatsapp] {
+        display: none;
+    }
+
+    [x-cloak], [hidden] {
+        display: none !important;
+    }
+}
+
+/* ---------------------------------------------------------------------------
+   Components
+--------------------------------------------------------------------------- */
+@layer components {
+    .container-page {
+        @apply mx-auto w-full max-w-page px-gutter;
+    }
+
+    .eyebrow {
+        @apply text-eyebrow font-semibold uppercase;
+    }
+
+    /* Buttons: pill, 48px tall, one primary per section. */
+    .btn {
+        @apply inline-flex min-h-12 items-center justify-center gap-2 rounded-full px-7 text-base font-semibold
+               transition-[background-color,color,border-color,transform] duration-250 ease-soft
+               active:translate-y-px disabled:cursor-not-allowed disabled:opacity-60;
+    }
+    .btn-primary {
+        @apply btn bg-ember text-white hover:bg-ember-deep;
+    }
+    .btn-secondary {
+        @apply btn border-2 border-aubergine text-aubergine hover:bg-aubergine hover:text-light;
+    }
+    .btn-on-dark {
+        @apply btn bg-saffron text-aubergine hover:bg-saffron-soft;
+    }
+    .btn-ghost-on-dark {
+        @apply btn border-2 border-light/70 text-light hover:border-light hover:bg-light hover:text-aubergine;
+    }
+    .btn-sm {
+        @apply min-h-tap px-5 text-sm;
+    }
+
+    .link {
+        @apply font-semibold underline decoration-2 underline-offset-4 transition-colors duration-250 hover:decoration-ember;
+    }
+
+    /* Colour tones for sections and panels. */
+    .tone-light     { @apply bg-light text-aubergine; }
+    .tone-white     { @apply bg-white text-aubergine; }
+    .tone-saffron   { @apply bg-saffron text-aubergine; }
+    .tone-blush     { @apply bg-blush text-aubergine; }
+    .tone-aubergine { @apply bg-aubergine text-light; }
+    .tone-ember     { @apply bg-ember text-white; }
+
+    /* Form controls */
+    .field-label {
+        @apply mb-2 block text-sm font-semibold;
+    }
+    .field-control {
+        @apply block min-h-12 w-full rounded-2xl border-2 border-line bg-white px-4 py-3 text-base text-aubergine
+               placeholder:text-muted transition-colors duration-250
+               focus:border-aubergine focus:outline-none focus-visible:outline-offset-2;
+    }
+    .field-control[aria-invalid='true'] {
+        @apply border-ember;
+    }
+    .field-hint {
+        @apply mt-2 text-sm text-muted;
+    }
+    .field-error {
+        @apply mt-2 text-sm font-semibold text-ember;
+    }
+
+    /* Filter pills */
+    .pill {
+        @apply inline-flex min-h-tap items-center rounded-full border-2 border-aubergine px-5 text-sm font-semibold
+               transition-colors duration-250 ease-soft hover:bg-aubergine/10;
+    }
+    .pill[aria-pressed='true'],
+    .pill[aria-current='page'] {
+        @apply bg-aubergine text-light hover:bg-aubergine;
+    }
+
+    /* Placeholder media: always labelled, and flagged for the pre-launch check. */
+    .placeholder-media {
+        @apply relative flex items-center justify-center overflow-hidden bg-blush-soft text-center text-aubergine;
+        background-image: repeating-linear-gradient(135deg, transparent 0 14px, rgb(42 21 38 / 0.06) 14px 15px);
+    }
+
+    /* Admin: calm cards on light, same type and colours as the site. */
+    .adm-card {
+        @apply rounded-3xl border border-line bg-white p-5 sm:p-7;
+    }
+    .adm-h1 {
+        @apply font-display text-3xl leading-tight sm:text-4xl;
+    }
+    .adm-h2 {
+        @apply font-display text-2xl leading-tight;
+    }
+    .adm-nav-link {
+        @apply flex min-h-tap items-center justify-between gap-3 rounded-2xl px-4 font-semibold text-light/85
+               transition-colors hover:bg-light/10 hover:text-light;
+    }
+    .adm-nav-link[aria-current='page'] {
+        @apply bg-saffron text-aubergine hover:bg-saffron hover:text-aubergine;
+    }
+    .adm-badge {
+        @apply inline-flex items-center whitespace-nowrap rounded-full px-3 py-1 text-xs font-semibold;
+    }
+    .adm-table {
+        @apply w-full text-left text-sm;
+    }
+    .adm-table th {
+        @apply border-b-2 border-line px-3 py-3 text-xs font-semibold uppercase tracking-wider text-muted;
+    }
+    .adm-table td {
+        @apply border-b border-line px-3 py-3 align-top;
+    }
+    .adm-check {
+        @apply flex min-h-tap cursor-pointer items-start gap-3 rounded-2xl border-2 border-line bg-white p-4;
+    }
+    .adm-check input {
+        @apply mt-0.5 h-5 w-5 shrink-0 accent-aubergine;
+    }
+    .btn-danger {
+        @apply btn bg-white text-ember ring-2 ring-inset ring-ember hover:bg-ember hover:text-white;
+    }
+}
+
+/* ---------------------------------------------------------------------------
+   Utilities
+--------------------------------------------------------------------------- */
+@layer utilities {
+    .marquee-track {
+        @apply flex w-max animate-marquee;
+    }
+    .marquee:hover .marquee-track,
+    .marquee:focus-within .marquee-track,
+    .marquee[data-paused='true'] .marquee-track {
+        animation-play-state: paused;
+    }
+
+    /* Swipeable row on phones (below 640px): next card partly visible, snap
+       scrolling, edge to edge. From 640px up the list uses its own grid. */
+    @media (max-width: 639.98px) {
+        .swipe-row {
+            /* relative: absolutely positioned children (screen-reader text,
+               badges) are clipped by the row instead of widening the page. */
+            position: relative;
+            display: flex;
+            gap: 1rem;
+            overflow-x: auto;
+            overscroll-behavior-x: contain;
+            scroll-snap-type: x mandatory;
+            margin-inline: calc(-1 * theme('spacing.gutter'));
+            padding-inline: theme('spacing.gutter');
+            scroll-padding-inline: theme('spacing.gutter');
+            padding-bottom: 0.75rem;
+            scrollbar-width: thin;
+        }
+        .swipe-row > * {
+            position: relative;
+            flex: 0 0 82%;
+            scroll-snap-align: start;
+        }
+    }
+
+    /* Menu button icon: two lines become an X while the menu is open. */
+    .menu-icon > span {
+        transition: transform 250ms cubic-bezier(0.22, 1, 0.36, 1), top 250ms, bottom 250ms;
+    }
+    [aria-expanded='true'] > .menu-icon > span:first-child {
+        top: calc(50% - 1px);
+        transform: rotate(45deg);
+    }
+    [aria-expanded='true'] > .menu-icon > span:last-child {
+        bottom: calc(50% - 1px);
+        transform: rotate(-45deg);
+    }
+
+    /* WhatsApp button as a round icon while the hero is on screen. */
+    [data-whatsapp][data-compact='true'] {
+        padding-right: 0.5rem;
+    }
+    [data-whatsapp][data-compact='true'] [data-whatsapp-label] {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip: rect(0, 0, 0, 0);
+        white-space: nowrap;
+    }
+
+    .filter-item {
+        transition: opacity 250ms theme('transitionTimingFunction.soft'),
+                    transform 250ms theme('transitionTimingFunction.soft');
+    }
+    .filter-item.is-leaving {
+        opacity: 0;
+        transform: scale(0.97);
+    }
+}
+
+/* ---------------------------------------------------------------------------
+   Reduced motion: no marquee scrolling, no transitions.
+--------------------------------------------------------------------------- */
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+    }
+    .marquee-track {
+        animation: none !important;
+        flex-wrap: wrap;
+        justify-content: center;
+        width: auto;
+    }
+    .marquee-track [data-marquee-copy] {
+        display: none;
+    }
+    .marquee-track > ul {
+        flex-shrink: 1;
+        flex-wrap: wrap;
+        justify-content: center;
+        row-gap: 0.5rem;
+    }
+}
