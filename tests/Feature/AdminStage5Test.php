@@ -212,6 +212,49 @@ class AdminStage5Test extends TestCase
         $this->assertSame(0, BookingNote::where('author_email', 'system (status update)')->count());
     }
 
+    public function test_rollback_gives_every_booking_a_status_the_older_site_knows(): void
+    {
+        Mail::fake();
+        $migration = require database_path('migrations/2026_12_22_000006_booking_statuses.php');
+        $old = ['pending', 'under_review', 'approved', 'declined', 'completed', 'cancelled'];
+        $before = $this->booking(['status' => 'under_review']);
+        $migration->up();
+
+        // After the deploy: new bookings and hand-made changes.
+        $made = [];
+        foreach (['new', 'contacted', 'quoted', 'confirmed', 'completed', 'cancelled'] as $s) {
+            $made[$s] = $this->booking(['status' => $s]);
+        }
+        $count = Booking::count();
+
+        $migration->down();
+        $this->assertSame($count, Booking::count(), 'no booking lost');
+        $this->assertSame([], Booking::whereNotIn('status', $old)->pluck('status')->all(), 'only old statuses left');
+        $this->assertSame('under_review', $before->fresh()->status, 'untouched booking gets its exact old status');
+        $this->assertSame('pending', $made['new']->fresh()->status);
+        $this->assertSame('under_review', $made['contacted']->fresh()->status);
+        $this->assertSame('under_review', $made['quoted']->fresh()->status);
+        $this->assertSame('approved', $made['confirmed']->fresh()->status);
+        $this->assertSame(4, BookingNote::where('author_email', 'system (status rollback)')->count());
+        $this->assertStringContainsString('"Quoted"', BookingNote::where('booking_id', $made['quoted']->id)->value('note'));
+
+        // On the older site someone changes one booking, and a new one arrives.
+        $made['quoted']->update(['status' => 'approved']);
+        $late = $this->booking(['status' => 'pending']);
+
+        // Roll forward again.
+        $migration->up();
+        $this->assertSame('new', $made['new']->fresh()->status);
+        $this->assertSame('contacted', $made['contacted']->fresh()->status);
+        $this->assertSame('confirmed', $made['quoted']->fresh()->status, 'changed on the older site: mapped, not restored');
+        $this->assertSame('new', $late->fresh()->status);
+        $this->assertSame('new', $before->fresh()->status);
+        $this->assertSame(0, BookingNote::where('author_email', 'system (status rollback)')->count());
+        $this->assertSame($count + 1, Booking::count());
+        Mail::assertNothingSent();
+        Mail::assertNothingQueued();
+    }
+
     public function test_track_shows_friendly_status_words(): void
     {
         $this->booking(['reference_number' => 'OCC-2026-9001ZZ', 'email' => 't@example.com', 'status' => 'new']);

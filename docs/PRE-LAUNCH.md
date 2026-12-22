@@ -27,6 +27,14 @@ marked *auto*.
       ticked for each, and approved. Stock photos never go in the gallery.
 - [ ] Contact details in Admin → Homepage and contact: real email, phone and
       WhatsApp number. Anything still a placeholder is hidden on the live site.
+      On 22/12/2026 production has none set (email, phone, WhatsApp, Instagram
+      and LinkedIn are all blank), so guests can only use the booking and
+      contact forms, which are stored and shown in admin. Decide the domain
+      first: the admin account uses olamichef.co.za, and a local test copy had
+      olamichefcollective.co.za. Neither is confirmed, and neither appears on
+      the live site.
+- [ ] Until email is connected, nobody is told about a new booking or enquiry:
+      check Admin → Bookings and Enquiries daily (the dashboard shows the new count).
 
 ## Legal (launch blockers)
 
