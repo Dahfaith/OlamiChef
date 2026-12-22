@@ -198,9 +198,9 @@ class PublicPagesTest extends TestCase
             'additional_info' => '', 'status' => 'pending',
         ]);
 
-        $this->get('/track?reference_number=occ-2026-1111aa&email=A@example.com')
+        $this->post('/track', ['reference_number' => 'occ-2026-1111aa', 'email' => 'A@example.com'])
             ->assertOk()->assertSee('Private dining')->assertSee('01/01/2027')->assertSee('23:30');
-        $this->get('/track?reference_number=OCC-0&email=a@example.com')->assertSee('We couldn’t find that enquiry', false);
+        $this->post('/track', ['reference_number' => 'OCC-0', 'email' => 'a@example.com'])->assertSee('We couldn’t find that enquiry', false);
     }
 
     public function test_contact_form_still_saves_messages(): void

@@ -37,10 +37,12 @@
         </ul>
     </nav>
 
-    <form method="GET" action="{{ route('admin.bookings.index') }}" class="adm-card space-y-4" role="search" aria-label="Search bookings">
+    {{-- POST: the search text is kept in the session, never in the address. --}}
+    <form method="POST" action="{{ route('admin.bookings.search') }}" class="adm-card space-y-4" role="search" aria-label="Search bookings">
+        @csrf
         <input type="hidden" name="status" value="{{ $filters['status'] }}">
         <div class="grid gap-4 md:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
-            <x-ui.field name="q" label="Search" type="search" :value="$filters['q']" placeholder="Reference, name, email, phone or place" :optional="false" />
+            <x-ui.field name="q" label="Search" type="search" :value="old('q', $filters['q'])" placeholder="Reference, name, email, phone or place" :optional="false" autocomplete="off" />
             <x-ui.field name="sort" label="Order" type="select" :options="['newest' => 'Newest first', 'event' => 'By event date']" :value="$filters['sort']" placeholder="Newest first" :optional="false" />
         </div>
         <details @if ($filters['service'] || $filters['chef'] || $filters['from'] || $filters['to']) open @endif>
@@ -55,7 +57,7 @@
         <div class="flex flex-wrap gap-3">
             <x-ui.button type="submit" size="sm">Search</x-ui.button>
             @if ($active)
-                <x-ui.button :href="route('admin.bookings.index')" variant="secondary" size="sm">Clear</x-ui.button>
+                <x-ui.button :href="route('admin.bookings.index', ['clear' => 1])" variant="secondary" size="sm">Clear</x-ui.button>
             @endif
         </div>
     </form>
@@ -113,10 +115,12 @@
         @endif
     </section>
 
-    <form method="GET" action="{{ route('admin.bookings.export') }}" class="adm-card space-y-4" aria-labelledby="export-title">
+    <form method="POST" action="{{ route('admin.bookings.export') }}" class="adm-card space-y-4" aria-labelledby="export-title">
+        @csrf
         <h2 id="export-title" class="adm-h2">Download as a spreadsheet (CSV)</h2>
         <p class="text-muted">Downloads the bookings shown above (all pages). Each download is recorded.</p>
-        @foreach ($filters as $k => $v)
+        {{-- The search text comes from the session; only choice filters are sent. --}}
+        @foreach (collect($filters)->except('q') as $k => $v)
             @if ($v !== '' && $v !== 'all')<input type="hidden" name="{{ $k }}" value="{{ $v }}">@endif
         @endforeach
         <label class="adm-check" for="include_allergies">
