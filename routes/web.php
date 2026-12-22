@@ -1,0 +1,80 @@
+<?php
+
+use App\Http\Controllers\Admin\AuthController;
+use App\Http\Controllers\Admin\CatalogController;
+use App\Http\Controllers\Admin\DashboardController;
+use App\Http\Controllers\BookingController;
+use App\Http\Controllers\PublicController;
+use Illuminate\Support\Facades\Route;
+
+// Public Website Routes
+Route::get('/', [PublicController::class, 'home'])->name('home');
+Route::get('/about', [PublicController::class, 'about'])->name('about');
+Route::get('/experiences', [PublicController::class, 'experiences'])->name('experiences');
+Route::get('/chefs', [PublicController::class, 'chefs'])->name('chefs.index');
+Route::get('/chefs/{slug}', [PublicController::class, 'chefShow'])->name('chefs.show');
+Route::get('/gallery', [PublicController::class, 'gallery'])->name('gallery');
+Route::get('/contact', [PublicController::class, 'contact'])->name('contact');
+Route::post('/contact', [PublicController::class, 'submitContact'])
+    ->middleware('throttle:10,15')
+    ->name('contact.submit');
+Route::get('/track', [PublicController::class, 'trackBooking'])->name('track');
+
+// Booking Request Routes (Option A: Owner Approval)
+Route::get('/book', [BookingController::class, 'create'])->name('book');
+Route::post('/book', [BookingController::class, 'store'])
+    ->middleware('throttle:10,15')
+    ->name('book.store');
+
+// SEO
+Route::get('/sitemap.xml', [PublicController::class, 'sitemap'])->name('sitemap');
+
+// Admin Auth Routes
+Route::prefix('admin')->name('admin.')->group(function () {
+    Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
+    Route::post('/login', [AuthController::class, 'login'])
+        ->middleware('throttle:10,15')
+        ->name('login.submit');
+    Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
+
+    // Protected Admin Dashboard Routes
+    Route::middleware(['admin'])->group(function () {
+        Route::get('/', [DashboardController::class, 'index'])->name('dashboard');
+
+        Route::get('/bookings', [DashboardController::class, 'bookings'])->name('bookings.index');
+        Route::get('/bookings/export', [DashboardController::class, 'exportBookings'])->name('bookings.export');
+        Route::get('/bookings/{booking}', [DashboardController::class, 'showBooking'])->name('bookings.show');
+        Route::patch('/bookings/{booking}', [DashboardController::class, 'updateBooking'])->name('bookings.update');
+
+        Route::get('/enquiries', [CatalogController::class, 'enquiries'])->name('enquiries.index');
+        Route::patch('/enquiries/{enquiry}/toggle', [CatalogController::class, 'toggleEnquiry'])->name('enquiries.toggle');
+        Route::delete('/enquiries/{enquiry}', [CatalogController::class, 'destroyEnquiry'])->name('enquiries.destroy');
+
+        Route::get('/chefs', [CatalogController::class, 'chefs'])->name('chefs.index');
+        Route::post('/chefs', [CatalogController::class, 'storeChef'])->name('chefs.store');
+        Route::get('/chefs/{chef}/edit', [CatalogController::class, 'editChef'])->name('chefs.edit');
+        Route::patch('/chefs/{chef}', [CatalogController::class, 'updateChef'])->name('chefs.update');
+        Route::patch('/chefs/{chef}/toggle', [CatalogController::class, 'toggleChef'])->name('chefs.toggle');
+        Route::delete('/chefs/{chef}', [CatalogController::class, 'destroyChef'])->name('chefs.destroy');
+
+        Route::get('/services', [CatalogController::class, 'services'])->name('services.index');
+        Route::post('/services', [CatalogController::class, 'storeService'])->name('services.store');
+        Route::patch('/services/{service}', [CatalogController::class, 'updateService'])->name('services.update');
+
+        Route::get('/gallery', [CatalogController::class, 'gallery'])->name('gallery.index');
+        Route::post('/gallery', [CatalogController::class, 'storeGallery'])->name('gallery.store');
+        Route::delete('/gallery/{item}', [CatalogController::class, 'destroyGallery'])->name('gallery.destroy');
+
+        Route::get('/content', [CatalogController::class, 'content'])->name('content.index');
+        Route::post('/content/homepage', [CatalogController::class, 'saveHomepage'])->name('content.homepage');
+        Route::post('/content/contact', [CatalogController::class, 'saveContact'])->name('content.contact');
+        Route::post('/content/testimonials', [CatalogController::class, 'storeTestimonial'])->name('content.testimonials.store');
+        Route::patch('/content/testimonials/{testimonial}/toggle', [CatalogController::class, 'toggleTestimonial'])->name('content.testimonials.toggle');
+        Route::delete('/content/testimonials/{testimonial}', [CatalogController::class, 'destroyTestimonial'])->name('content.testimonials.destroy');
+
+        Route::get('/settings', [CatalogController::class, 'settings'])->name('settings.index');
+        Route::post('/settings/notifications', [CatalogController::class, 'saveNotifications'])->name('settings.notifications');
+        Route::post('/settings/admins', [CatalogController::class, 'storeAdmin'])->name('settings.admins.store');
+        Route::post('/settings/password', [CatalogController::class, 'updatePassword'])->name('settings.password');
+    });
+});
