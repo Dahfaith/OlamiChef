@@ -13,12 +13,19 @@ class DatabaseSeeder extends Seeder
 {
     public function run(): void
     {
-        // 1. Default Owner Admin User (change credentials in production)
+        // 1. Owner admin user. An empty ADMIN_PASSWORD falls back to the local
+        //    default, which is refused outside local development.
+        $adminPassword = env('ADMIN_PASSWORD') ?: 'OlamiAdmin2026!';
+
+        if ($adminPassword === 'OlamiAdmin2026!' && ! app()->environment('local', 'testing')) {
+            throw new \RuntimeException('Set ADMIN_PASSWORD before seeding a non-local environment.');
+        }
+
         $user = User::firstOrCreate(
             ['email' => env('ADMIN_EMAIL', 'owner@olamichef.co.za')],
             [
                 'name' => 'Olami Owner',
-                'password' => Hash::make(env('ADMIN_PASSWORD', 'OlamiAdmin2026!')),
+                'password' => Hash::make($adminPassword),
             ]
         );
 
