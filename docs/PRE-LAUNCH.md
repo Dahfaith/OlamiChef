@@ -87,7 +87,9 @@ marked *auto*.
       before deploying (docs/DEPLOY.md).
 - [x] Photo upload survives a redeploy (tested 22-23/12/2026 with permission: a draft test photo kept the same bytes across two redeploys, then was deleted).
 - [ ] Owner sets their own admin password (Settings → Change your password,
-      or `php artisan admin:set-password`), then deletes the `ADMIN_PASSWORD`
-      variable and removes `admin:reset-owner-password` from Railway's
-      pre-deploy command (it does nothing now).
+      or `php artisan admin:set-password`). Keep the `ADMIN_PASSWORD`
+      variable and the `admin:reset-owner-password` part of Railway's
+      pre-deploy command while a rollback to the old code is still possible
+      (the old code needs both). Later, remove that part of the command
+      first, then delete the variable.
 - [x] Remove any admin account that looks like a test (Admin → Settings lists them). On 23/12/2026 there is one account, owner@olamichef.co.za.
