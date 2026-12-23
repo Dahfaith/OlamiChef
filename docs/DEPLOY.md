@@ -118,6 +118,11 @@ booking page and status change all worked; no booking was lost).
    until the redesign has been live for a while. If you changed your password
    in the new admin, the `ADMIN_PASSWORD` one applies again after a rollback.
 
+   The old code has no `Caddyfile`, so its web server logs every request at
+   DEBUG again, and its admin search and Track look-ups put the text in the
+   address. While it runs, avoid searching admin for guests' names, emails or
+   phone numbers.
+
 3. **Check** the home page, Book, Track and admin sign-in, and that the number of
    bookings in admin is the same as before.
 
