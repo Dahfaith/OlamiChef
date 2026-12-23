@@ -54,17 +54,50 @@ class DashboardController extends Controller
         ]);
     }
 
+    /**
+     * The search text is kept in the admin's session, never in a URL: web
+     * server error logs record full addresses (and the Referer header), and
+     * a search is often a guest's name, email or phone number. Only the
+     * choice filters below, which hold no personal details, go in the URL.
+     */
+    private const SEARCH_KEY = 'admin.bookings.q';
+
+    private const LINK_FILTERS = ['status', 'service', 'chef', 'from', 'to', 'sort'];
+
+    /** POST: save the search text in the session, then show the list. */
+    public function searchBookings(Request $request)
+    {
+        $data = $request->validate(['q' => ['nullable', 'string', 'max:120']], ['q.max' => 'Search for at most 120 characters.']);
+        $this->rememberSearch($request, (string) ($data['q'] ?? ''));
+
+        return redirect()->route('admin.bookings.index', $this->linkFilters($request->only(self::LINK_FILTERS)));
+    }
+
+    private function rememberSearch(Request $request, string $q): void
+    {
+        $q = trim($q);
+        $q === '' ? $request->session()->forget(self::SEARCH_KEY) : $request->session()->put(self::SEARCH_KEY, $q);
+    }
+
+    /** Choice filters worth keeping in a link (defaults left out). */
+    private function linkFilters(array $input): array
+    {
+        return collect($input)->only(self::LINK_FILTERS)->map(fn ($v) => trim((string) $v))
+            ->filter(fn ($v, $k) => $v !== '' && ! ($k === 'status' && $v === 'all') && ! ($k === 'sort' && $v === 'newest'))
+            ->all();
+    }
+
     /** Filters shared by the list and the CSV export. */
     private function filtered(Request $request): array
     {
         $f = [
-            'q' => trim((string) $request->query('q', $request->query('search', ''))),
-            'status' => (string) $request->query('status', 'all'),
-            'service' => (string) $request->query('service', ''),
-            'chef' => (string) $request->query('chef', ''),
-            'from' => (string) $request->query('from', ''),
-            'to' => (string) $request->query('to', ''),
-            'sort' => $request->query('sort') === 'event' ? 'event' : 'newest',
+            'q' => trim((string) $request->session()->get(self::SEARCH_KEY, '')),
+            'status' => (string) $request->input('status', 'all'),
+            'service' => (string) $request->input('service', ''),
+            'chef' => (string) $request->input('chef', ''),
+            'from' => (string) $request->input('from', ''),
+            'to' => (string) $request->input('to', ''),
+            'sort' => $request->input('sort') === 'event' ? 'event' : 'newest',
         ];
 
         $query = Booking::with(['assignedChef', 'service']);
@@ -111,6 +144,19 @@ class DashboardController extends Controller
 
     public function bookings(Request $request)
     {
+        if ($request->query->has('clear')) {
+            $request->session()->forget(self::SEARCH_KEY);
+
+            return redirect()->route('admin.bookings.index');
+        }
+        // An old-style link with the search in the address: keep the search,
+        // drop it from the address.
+        if ($request->query->has('q') || $request->query->has('search')) {
+            $this->rememberSearch($request, (string) $request->query('q', $request->query('search', '')));
+
+            return redirect()->route('admin.bookings.index', $this->linkFilters($request->query()));
+        }
+
         [$query, $filters] = $this->filtered($request);
 
         return view('admin.bookings.index', [

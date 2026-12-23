@@ -200,10 +200,17 @@ class PublicController extends Controller
      */
     public function trackBooking(Request $request)
     {
+        // Look-ups are POST only, so a guest's email never sits in an address
+        // (web server error logs keep full addresses). An old-style link with
+        // the email in it just opens the form, keeping only the reference.
+        if ($request->isMethod('GET') && $request->query->has('email')) {
+            return redirect()->route('track', array_filter(['reference_number' => (string) $request->query('reference_number', '')]));
+        }
+
         $booking = null;
         $notFound = false;
 
-        if ($request->filled(['reference_number', 'email'])) {
+        if ($request->isMethod('POST') && $request->filled(['reference_number', 'email'])) {
             $validated = $request->validate([
                 'reference_number' => ['required', 'string', 'max:40'],
                 'email' => ['required', 'email', 'max:160'],

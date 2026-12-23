@@ -306,11 +306,69 @@ class AdminStage5Test extends TestCase
         $this->actingAs($this->admin());
 
         $this->get(route('admin.bookings.index'))->assertOk()->assertSee('1 new');
-        $this->get(route('admin.bookings.index', ['q' => 'zola']))->assertSee('Zola Mkhize')->assertDontSee('Pieter Smit');
-        $this->get(route('admin.bookings.index', ['q' => '0835551212']))->assertSee('Pieter Smit')->assertDontSee('Zola Mkhize');
+        $this->search('zola')->assertSee('Zola Mkhize')->assertDontSee('Pieter Smit');
+        $this->search('0835551212')->assertSee('Pieter Smit')->assertDontSee('Zola Mkhize');
+        $this->search('');
         $this->get(route('admin.bookings.index', ['status' => 'confirmed']))->assertSee('Pieter Smit')->assertDontSee('Zola Mkhize');
         $this->get(route('admin.bookings.index', ['chef' => 'none']))->assertSee('Zola Mkhize')->assertDontSee('Pieter Smit');
-        $this->get(route('admin.bookings.index', ['q' => "%' OR 1=1 --"]))->assertOk()->assertDontSee('Zola Mkhize');
+        $this->search("%' OR 1=1 --")->assertOk()->assertDontSee('Zola Mkhize');
+        // Search and a choice filter together.
+        $this->search('smit', ['status' => 'new'])->assertDontSee('Pieter Smit');
+        $this->search('smit', ['status' => 'confirmed'])->assertSee('Pieter Smit');
+    }
+
+    /** Search the way the form does (POST), then open the list it redirects to. */
+    private function search(string $q, array $filters = [])
+    {
+        $response = $this->post(route('admin.bookings.search'), ['q' => $q] + $filters);
+        $response->assertRedirect(route('admin.bookings.index', array_filter($filters, fn ($v) => $v !== 'all')));
+
+        return $this->get($response->headers->get('Location'));
+    }
+
+    public function test_search_text_never_appears_in_an_address(): void
+    {
+        foreach (range(1, 30) as $i) {
+            $this->booking(['full_name' => "Zola Mkhize {$i}", 'email' => "zola{$i}@example.com"]); // two pages
+        }
+        $this->actingAs($this->admin());
+
+        $post = $this->post(route('admin.bookings.search'), ['q' => 'Zola Mkhize', 'status' => 'new', 'sort' => 'event']);
+        $this->assertStringNotContainsString('Zola', $post->headers->get('Location'));
+        $page = $this->get($post->headers->get('Location'))->assertOk()->assertSee('Zola Mkhize 1');
+        preg_match_all('/(?:href|action)="([^"]*)"/', $page->getContent(), $m);
+        $this->assertNotEmpty($m[1]);
+        foreach ($m[1] as $url) {
+            $this->assertStringNotContainsStringIgnoringCase('zola', urldecode(html_entity_decode($url)), "link {$url}");
+        }
+        $this->assertStringContainsString('page=2', $page->getContent(), 'pagination works without the search in the link');
+        $this->get(route('admin.bookings.index', ['status' => 'new', 'sort' => 'event', 'page' => 2]))->assertSee('Zola Mkhize');
+
+        // The CSV uses the saved search; its form sends no search text.
+        $csv = $this->post(route('admin.bookings.export'), ['status' => 'new'])->assertOk()->streamedContent();
+        $this->assertSame(31, substr_count($csv, "\n"), 'header and the 30 matching bookings');
+        $this->assertStringContainsString('Filters: search, status=new', AdminAuditLog::where('action', 'bookings.export')->value('summary'));
+        $this->assertStringNotContainsString('Zola', AdminAuditLog::where('action', 'bookings.export')->value('summary'));
+
+        // An old-style link with the search in it: kept, but taken out of the address.
+        $this->get('/admin/bookings?q=Pieter&status=new')->assertRedirect(route('admin.bookings.index', ['status' => 'new']));
+        $this->get(route('admin.bookings.index', ['status' => 'new']))->assertDontSee('Zola Mkhize 1');
+
+        // Clear forgets it.
+        $this->get(route('admin.bookings.index', ['clear' => 1]))->assertRedirect(route('admin.bookings.index'));
+        $this->get(route('admin.bookings.index'))->assertSee('Zola Mkhize 1');
+
+        // Export by GET is gone.
+        $this->get('/admin/bookings/export')->assertStatus(404);
+    }
+
+    public function test_track_looks_up_only_by_post_so_the_email_is_never_in_an_address(): void
+    {
+        $this->booking(['reference_number' => 'OCC-2026-7777AB', 'email' => 'guest@example.com']);
+        $this->get('/track?reference_number=OCC-2026-7777AB&email=guest@example.com')
+            ->assertRedirect(route('track', ['reference_number' => 'OCC-2026-7777AB']));
+        $this->get('/track?reference_number=OCC-2026-7777AB')->assertOk()->assertSee('OCC-2026-7777AB')->assertDontSee('Received');
+        $this->post('/track', ['reference_number' => 'OCC-2026-7777AB', 'email' => 'guest@example.com'])->assertOk()->assertSee('Received');
     }
 
     public function test_anonymise_and_delete_need_the_reference(): void
@@ -349,13 +407,13 @@ class AdminStage5Test extends TestCase
         $this->booking(['full_name' => '=HYPERLINK("http://evil","click")', 'has_allergies' => 'yes', 'allergies' => 'Sesame']);
         $this->actingAs($this->admin());
 
-        $csv = $this->get(route('admin.bookings.export'))->assertOk()->streamedContent();
+        $csv = $this->post(route('admin.bookings.export'))->assertOk()->streamedContent();
         $this->assertStringContainsString("'=HYPERLINK", $csv);
         $this->assertStringNotContainsString(',=HYPERLINK', $csv);
         $this->assertStringNotContainsString('Sesame', $csv);
         $this->assertStringNotContainsString('Allerg', $csv);
 
-        $csv = $this->get(route('admin.bookings.export', ['include_allergies' => 1]))->streamedContent();
+        $csv = $this->post(route('admin.bookings.export'), ['include_allergies' => 1])->streamedContent();
         $this->assertStringContainsString('Sesame', $csv);
         $this->assertSame(2, AdminAuditLog::where('action', 'bookings.export')->count());
         $this->assertStringContainsString('allergies included', AdminAuditLog::where('action', 'bookings.export')->latest('id')->value('summary'));

@@ -63,7 +63,9 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::get('/', [DashboardController::class, 'index'])->name('dashboard');
 
         Route::get('/bookings', [DashboardController::class, 'bookings'])->name('bookings.index');
-        Route::get('/bookings/export', [DashboardController::class, 'exportBookings'])->name('bookings.export');
+        // Search and export are POST so the search text never appears in a URL.
+        Route::post('/bookings/search', [DashboardController::class, 'searchBookings'])->name('bookings.search');
+        Route::post('/bookings/export', [DashboardController::class, 'exportBookings'])->name('bookings.export');
         Route::get('/bookings/{booking}', [DashboardController::class, 'showBooking'])->name('bookings.show');
         Route::patch('/bookings/{booking}', [DashboardController::class, 'updateBooking'])->name('bookings.update');
         Route::post('/bookings/{booking}/anonymise', [DashboardController::class, 'anonymiseBooking'])->name('bookings.anonymise');

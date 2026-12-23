@@ -546,7 +546,7 @@ class BookingFlowTest extends TestCase
             'guest_count' => 4, 'cuisine_preferences' => '', 'dietary_requirements' => 'Vegan', 'special_requests' => '',
             'additional_info' => '', 'status' => 'approved',
         ]);
-        $this->get('/track?reference_number=OCC-2025-3333CC&email=old@example.com')
+        $this->post('/track', ['reference_number' => 'OCC-2025-3333CC', 'email' => 'old@example.com'])
             ->assertOk()->assertSee('Private Dining')->assertSee('31/12/2026')->assertSee('Evening');
 
         $this->asAdmin();

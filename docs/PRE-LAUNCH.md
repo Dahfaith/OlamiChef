@@ -72,6 +72,14 @@ marked *auto*.
       and decide whether to clear them.
 - [ ] Logs: guest emails and phone numbers are removed from every log line,
       and database errors never include the values being saved.
+- [x] Web server logs: the project `Caddyfile` logs warnings and errors only
+      (Railpack's default logged every request at DEBUG). Admin search, CSV
+      export and Track send guest details by POST only, so they are never in
+      an address, which server error logs and Railway's HTTP logs record.
+      Railway's HTTP logs keep the path only. Debug lines written before
+      22/12/2026 20:00 UTC stay in Railway until its log retention removes them.
+- [ ] Logging out of admin clears a saved booking search; it also clears
+      itself when the session ends.
 
 ## Production safety
 
