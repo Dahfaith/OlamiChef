@@ -56,7 +56,7 @@ marked *auto*.
 
 ## No draft text on the live site (*auto*)
 
-- [ ] No `[PLACEHOLDER]`, "Draft" badge or `data-placeholder` on any public
+- [x] No `[PLACEHOLDER]`, "Draft" badge or `data-placeholder` on any public
       page as production would show it (`?as=live` locally).
 
 ## Email
@@ -64,13 +64,13 @@ marked *auto*.
 - [ ] An email provider is connected and tested before any page tells
       guests to "check your email". Until then, the confirmation page shows
       only the reference number and a tracking link.
-- [ ] Until a provider is connected, the site sends no emails at all
+- [x] Until a provider is connected, the site sends no emails at all
       (MAIL_MAILER is "array" on Railway, treated as "no provider"). Admin
       shows "Email is off" and a plain Save button.
 - [ ] Before MAIL_MAILER was set to "array", the old code may have written
       booking emails (with guests' details) into the Railway logs: check them
       and decide whether to clear them.
-- [ ] Logs: guest emails and phone numbers are removed from every log line,
+- [x] Logs: guest emails and phone numbers are removed from every log line,
       and database errors never include the values being saved.
 - [x] Web server logs: the project `Caddyfile` logs warnings and errors only
       (Railpack's default logged every request at DEBUG). Admin search, CSV
@@ -78,16 +78,16 @@ marked *auto*.
       an address, which server error logs and Railway's HTTP logs record.
       Railway's HTTP logs keep the path only. Debug lines written before
       22/12/2026 20:00 UTC stay in Railway until its log retention removes them.
-- [ ] Logging out of admin clears a saved booking search; it also clears
+- [x] Logging out of admin clears a saved booking search; it also clears
       itself when the session ends.
 
 ## Production safety
 
-- [ ] Production database backed up and checked, and the rollback plan read,
+- [x] Production database backed up and checked, and the rollback plan read,
       before deploying (docs/DEPLOY.md).
-- [ ] Photo upload survives a redeploy (tested only with permission).
+- [x] Photo upload survives a redeploy (tested 22-23/12/2026 with permission: a draft test photo kept the same bytes across two redeploys, then was deleted).
 - [ ] Owner sets their own admin password (Settings → Change your password,
       or `php artisan admin:set-password`), then deletes the `ADMIN_PASSWORD`
       variable and removes `admin:reset-owner-password` from Railway's
       pre-deploy command (it does nothing now).
-- [ ] Remove any admin account that looks like a test (Admin → Settings lists them).
+- [x] Remove any admin account that looks like a test (Admin → Settings lists them). On 23/12/2026 there is one account, owner@olamichef.co.za.
